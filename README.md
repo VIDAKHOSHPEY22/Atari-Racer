@@ -121,7 +121,7 @@ pip install pygame-ce numpy
       <a href="https://github.com/TheM1ddleM1n">
         <img src="https://github.com/TheM1ddleM1n.png?size=80" width="70" height="70" style="border-radius:50%;" />
         <br />
-        <b>👑 TheM1ddleM1n</b>
+        <b>👑TheM1ddleM1n</b>
       </a>
       <br />
       <img src="https://img.shields.io/badge/-Co--Owner-blue?style=flat-square" />
@@ -134,7 +134,7 @@ pip install pygame-ce numpy
       <a href="https://github.com">
         <img src="https://github.com/procopioos.png?size=80" width="70" height="70" style="border-radius:50%;" />
         <br />
-        <b>👑 procopioos</b>
+        <b>👑procopioos</b>
       </a>
       <br />
       <img src="https://img.shields.io/badge/-Core%20Contributor-d4af37?style=flat-square" /><br />
@@ -143,7 +143,7 @@ pip install pygame-ce numpy
       <a href="https://github.com/Esmaili963">
         <img src="https://github.com/Esmaili963.png?size=80" width="70" height="70" style="border-radius:50%;" />
         <br />
-        <b>👑 Esmaili963</b>
+        <b>👑Esmaili963</b>
       </a>
       <br />
       <img src="https://img.shields.io/badge/-Core%20Contributor-d4af37?style=flat-square" /><br />
