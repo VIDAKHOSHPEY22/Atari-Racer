@@ -94,8 +94,6 @@ Coins are your primary score source. The longer you survive, the higher your mul
 
 ---
 
-## Installation
-
 ### Dependencies
 - Python 3.13+
 - pygame-ce
