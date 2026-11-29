@@ -1,9 +1,6 @@
 # Contributing to AtariRacer
 
-This project was started by **VIDAKHOSHPEY22** as a personal learning experience and has grown significantly with the help of community contributors. 
-
-
-**TheM1ddleM1n** joined as a co-maintainer, bringing experience from earlier Python projects and a focus on helping new contributors get involved.
+This project was started by **VIDAKHOSHPEY22** as a personal learning experience and has grown significantly with the help of **TheM1ddleM1n** who joined as a co-maintainer, bringing experience from earlier Python projects and a focus on helping new contributors get involved.
 
 ## Proposing changes
 
@@ -41,7 +38,7 @@ When reporting a bug, please include:
 - Email: vidatwin18@gmail.com with anything queries
 - Tag us in Discussions: @VIDAKHOSHPEY22 or @TheM1ddleM1n
 
-## Recognition
+## Recognition for your effort!
 
 All contributors are listed in the README. **Significant contributions** are highlighted.
 
