@@ -11,10 +11,6 @@ class HUD:
         self.surf = pg.Surface((260, 160), pg.SRCALPHA)
         self._text_cache = {}
 
-    def _render(self, font, text, color):
-        surf = font.render(text, True, color)
-        return surf
-
     def draw(self, surface, score, level, time_survived, multiplier, lives, max_lives, boost_timer):
         self.surf.fill((0, 0, 0, 170))
         pg.draw.rect(self.surf, (255, 255, 255, 35), (0, 0, 260, 160), 2, border_radius=10)
@@ -73,5 +69,7 @@ class HUD:
         if isinstance(color, tuple):
             color = tuple(int(clamp(c, 0, 255)) for c in color)
         font = self.tiny if tiny else self.small
-        surface = font.render(text, True, color)
-        self.surf.blit(surface, (x, y))
+        key = (text, color, tiny)
+        if key not in self._text_cache:
+            self._text_cache[key] = font.render(text, True, color)
+        self.surf.blit(self._text_cache[key], (x, y))
