@@ -78,6 +78,7 @@ class Game:
         self.toast_timer = 0.0
         self.toast_max = 3.0
 
+        self._last_dt = 1 / 60
         self._gameplay_surf = pg.Surface((WIDTH, HEIGHT), 0, self.screen)
 
     def _get_fonts(self):
@@ -172,6 +173,7 @@ class Game:
         self.fb_timer = duration
 
     def update_game(self, dt):
+        self._last_dt = dt
         self.time_survived += dt
         self.invincibility_timer = max(0.0, self.invincibility_timer - dt)
         self.level_flash_timer = max(0.0, self.level_flash_timer - dt)
@@ -346,7 +348,7 @@ class Game:
 
         self.player.draw(self._gameplay_surf, pg.time.get_ticks())
 
-        particle.update_and_draw(self._gameplay_surf, 1 / 60)
+        particle.update_and_draw(self._gameplay_surf, self._last_dt)
 
         screen.blit(self._gameplay_surf, (0, 0))
 
