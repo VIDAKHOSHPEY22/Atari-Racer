@@ -1,8 +1,16 @@
 import pygame as pg
 import math
-from utils.helpers import clamp
 
 _particles = []
+_surf_cache = {}
+
+def _get_surf(size, r, g, b, alpha):
+    key = (size, r, g, b, alpha)
+    if key not in _surf_cache:
+        s = pg.Surface((size * 2, size * 2), pg.SRCALPHA)
+        pg.draw.circle(s, (r, g, b, alpha), (size, size), size)
+        _surf_cache[key] = s
+    return _surf_cache[key]
 
 def spawn(x, y, vx, vy, color, lifetime):
     _particles.append([x, y, vx, vy, color, lifetime, lifetime])
@@ -22,11 +30,10 @@ def update_and_draw(surface, dt):
         p[5] -= dt
         if p[5] > 0:
             ratio = p[5] / p[6]
-            alpha = int(255 * ratio)
             size = max(2, int(5 * ratio))
+            alpha = int(255 * ratio)
             r, g, b = p[4]
-            s = pg.Surface((size * 2, size * 2), pg.SRCALPHA)
-            pg.draw.circle(s, (r, g, b, alpha), (size, size), size)
+            s = _get_surf(size, r, g, b, alpha)
             surface.blit(s, (int(p[0]) - size, int(p[1]) - size))
             keep.append(p)
     _particles.clear()
@@ -34,3 +41,4 @@ def update_and_draw(surface, dt):
 
 def clear():
     _particles.clear()
+    _surf_cache.clear()
