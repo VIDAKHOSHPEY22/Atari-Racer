@@ -18,6 +18,7 @@ class Road:
         self.scroll = 0.0
         self.scroll_speed = scroll_speed
         self._stripe_offset = 0
+        self._period = self.STRIPE_H + self.STRIPE_GAP
 
         if Road._base_surf is None:
             Road._base_surf = self._build_base()
@@ -76,29 +77,39 @@ class Road:
         return s
 
     def update(self, dt):
-        period = self.STRIPE_H + self.STRIPE_GAP
-        self.scroll = (self.scroll + self.scroll_speed * dt) % period
-        self._stripe_offset = int(self.scroll % period)
+        self.scroll = (self.scroll + self.scroll_speed * dt) % self._period
+        self._stripe_offset = int(self.scroll)
 
     def draw(self, surface):
         surface.blit(self._base, (0, 0))
 
-        rumble_period = self.RUMBLE_PERIOD
-        rumble_offset = self.scroll % rumble_period
         elapsed = pg.time.get_ticks() / 1000
         pulse = abs(math.sin(elapsed * 10))
+        rumble_offset = self.scroll % self.RUMBLE_PERIOD
+        half = self.RUMBLE_PERIOD // 2
 
-        for i in range(HEIGHT // rumble_period + 2):
-            ry = int(i * rumble_period - rumble_offset)
-            col = RED if i % 2 == 0 else (255, 200, 100)
-            bright_col = tuple(clamp(c + int(50 * pulse), 0, 255) for c in col)
-            pg.draw.rect(surface, bright_col,
-                        (ROAD_LEFT - self.RUMBLE_W - 22, ry, self.RUMBLE_W, rumble_period // 2))
-            pg.draw.rect(surface, bright_col,
-                        (ROAD_RIGHT + 22, ry, self.RUMBLE_W, rumble_period // 2))
+        col0 = (
+            min(RED[0] + int(50 * pulse), 255),
+            min(RED[1] + int(50 * pulse), 255),
+            min(RED[2] + int(50 * pulse), 255),
+        )
+        col1 = (
+            min(255, 255),
+            min(200 + int(50 * pulse), 255),
+            min(100 + int(50 * pulse), 255),
+        )
+        rumble_colors = (col0, col1)
 
-        sp = self.STRIPE_H + self.STRIPE_GAP
-        y = -sp + self._stripe_offset
+        left_x = ROAD_LEFT - self.RUMBLE_W - 22
+        right_x = ROAD_RIGHT + 22
+
+        for i in range(HEIGHT // self.RUMBLE_PERIOD + 2):
+            ry = int(i * self.RUMBLE_PERIOD - rumble_offset)
+            col = rumble_colors[i % 2]
+            pg.draw.rect(surface, col, (left_x, ry, self.RUMBLE_W, half))
+            pg.draw.rect(surface, col, (right_x, ry, self.RUMBLE_W, half))
+
+        y = -self._period + self._stripe_offset
         while y < HEIGHT:
             surface.blit(self._stripe_surf, (0, y))
-            y += sp
+            y += self._period
