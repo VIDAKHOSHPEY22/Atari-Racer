@@ -17,7 +17,6 @@ class Road:
     def __init__(self, scroll_speed):
         self.scroll = 0.0
         self.scroll_speed = scroll_speed
-        self._stripe_offset = 0
         self._period = self.STRIPE_H + self.STRIPE_GAP
 
         if Road._base_surf is None:
@@ -65,8 +64,7 @@ class Road:
         return s
 
     def _build_stripe_surf(self):
-        period = self.STRIPE_H + self.STRIPE_GAP
-        s = pg.Surface((WIDTH, period), pg.SRCALPHA)
+        s = pg.Surface((WIDTH, self._period), pg.SRCALPHA)
 
         glow = pg.Surface((self.STRIPE_W + 4, self.STRIPE_H), pg.SRCALPHA)
         pg.draw.rect(glow, (100, 100, 150, 80), (0, 0, self.STRIPE_W + 4, self.STRIPE_H), border_radius=3)
@@ -78,27 +76,18 @@ class Road:
 
     def update(self, dt):
         self.scroll = (self.scroll + self.scroll_speed * dt) % self._period
-        self._stripe_offset = int(self.scroll)
 
     def draw(self, surface):
         surface.blit(self._base, (0, 0))
 
-        elapsed = pg.time.get_ticks() / 1000
-        pulse = abs(math.sin(elapsed * 10))
+        pulse = abs(math.sin(pg.time.get_ticks() / 100))
         rumble_offset = self.scroll % self.RUMBLE_PERIOD
         half = self.RUMBLE_PERIOD // 2
 
-        col0 = (
-            min(RED[0] + int(50 * pulse), 255),
-            min(RED[1] + int(50 * pulse), 255),
-            min(RED[2] + int(50 * pulse), 255),
+        rumble_colors = (
+            (min(RED[0] + int(50 * pulse), 255), min(RED[1] + int(50 * pulse), 255), min(RED[2] + int(50 * pulse), 255)),
+            (255, min(200 + int(50 * pulse), 255), min(100 + int(50 * pulse), 255)),
         )
-        col1 = (
-            min(255, 255),
-            min(200 + int(50 * pulse), 255),
-            min(100 + int(50 * pulse), 255),
-        )
-        rumble_colors = (col0, col1)
 
         left_x = ROAD_LEFT - self.RUMBLE_W - 22
         right_x = ROAD_RIGHT + 22
@@ -109,7 +98,7 @@ class Road:
             pg.draw.rect(surface, col, (left_x, ry, self.RUMBLE_W, half))
             pg.draw.rect(surface, col, (right_x, ry, self.RUMBLE_W, half))
 
-        y = -self._period + self._stripe_offset
+        y = -self._period + int(self.scroll)
         while y < HEIGHT:
             surface.blit(self._stripe_surf, (0, y))
             y += self._period
