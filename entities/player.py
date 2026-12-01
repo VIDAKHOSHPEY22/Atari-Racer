@@ -25,7 +25,6 @@ class Player:
         self.slide_vel = 0.0
         self.slide_timer = 0.0
         self.hazard_lockout = 0.0
-
         self._cache_surf = None
         self._cache_key = None
         self._prerender()
