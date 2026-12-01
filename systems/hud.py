@@ -10,6 +10,7 @@ class HUD:
         self.tiny = fonts[2]
         self.surf = pg.Surface((260, 160), pg.SRCALPHA)
         self._text_cache = {}
+        self._MAX_CACHE = 128
 
     def draw(self, surface, score, level, time_survived, multiplier, lives, max_lives, boost_timer):
         self.surf.fill((0, 0, 0, 170))
@@ -71,5 +72,7 @@ class HUD:
         font = self.tiny if tiny else self.small
         key = (text, color, tiny)
         if key not in self._text_cache:
+            if len(self._text_cache) >= self._MAX_CACHE:
+                self._text_cache.pop(next(iter(self._text_cache)))
             self._text_cache[key] = font.render(text, True, color)
         self.surf.blit(self._text_cache[key], (x, y))
