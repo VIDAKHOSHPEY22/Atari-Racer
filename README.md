@@ -10,7 +10,21 @@
 
 ---
 
-## About the Project
+## Table of Contents
+
+- [About](#about)
+- [Features](#features)
+- [Controls](#controls)
+- [Scoring](#scoring)
+- [Achievements](#achievements)
+- [Car Skins](#car-skins)
+- [Installation](#installation)
+- [Contributors](#contributors)
+- [License](#license)
+
+---
+
+## About
 
 ATARI RACER is an arcade-style endless racer where you dodge traffic, collect coins, and chase high scores. Survive as long as possible, as the longer you last, the faster it gets and the more your coins are worth.
 
@@ -19,7 +33,7 @@ ATARI RACER is an arcade-style endless racer where you dodge traffic, collect co
 ## Features
 
 | Feature | Description |
-|---------|-------------|
+|---|---|
 | Car Skins | 6 distinct skins with unique color schemes |
 | Boost System | Press SPACE to activate speed boost (costs 100 points) |
 | Time Multiplier | Score multiplier increases every 30 seconds survived |
@@ -35,7 +49,7 @@ ATARI RACER is an arcade-style endless racer where you dodge traffic, collect co
 ## Controls
 
 | Key | Action |
-|-----|--------|
+|---|---|
 | ← → | Steer left / right |
 | SPACE | Boost (costs 100 pts) |
 | P | Pause / Resume |
@@ -48,7 +62,7 @@ ATARI RACER is an arcade-style endless racer where you dodge traffic, collect co
 Coins are your primary score source. The longer you survive, the higher your multiplier:
 
 | Time Survived | Multiplier |
-|---------------|------------|
+|---|---|
 | 0 – 29s | x1.0 |
 | 30 – 59s | x1.5 |
 | 60 – 89s | x2.0 |
@@ -61,7 +75,7 @@ Coins are your primary score source. The longer you survive, the higher your mul
 ## Achievements
 
 | Achievement | Condition |
-|-------------|-----------|
+|---|---|
 | Pocket Change | Collect your first coin |
 | Coin Collector | Collect 100 coins lifetime |
 | Coin Hoarder | Collect 1000 coins lifetime |
@@ -84,7 +98,7 @@ Coins are your primary score source. The longer you survive, the higher your mul
 ## Car Skins
 
 | Skin | Vibe |
-|------|------|
+|---|---|
 | Stealth | Matte black with red accents |
 | Rally | White with yellow roof and blue accents |
 | Retro | Cream body with brown roof |
@@ -94,25 +108,36 @@ Coins are your primary score source. The longer you survive, the higher your mul
 
 ---
 
-### Dependencies
+## Installation
+
+**Requirements**
+
 - Python 3.13+
 - pygame-ce
 - numpy (optional, used for sound effects)
 
-### pip installation
+**Install**
 
 ```bash
 pip install pygame-ce
 ```
 
 For sound effects:
+
 ```bash
 pip install pygame-ce numpy
+```
+
+**Run**
+
+```bash
+python atari.py
 ```
 
 ---
 
 ## Contributors
+
 <table align="center">
   <tr>
     <td align="center">
@@ -126,6 +151,7 @@ pip install pygame-ce numpy
     </td>
   </tr>
 </table>
+
 <table align="center">
   <tr>
     <td align="center">
@@ -135,7 +161,7 @@ pip install pygame-ce numpy
         <b>👑procopioos</b>
       </a>
       <br />
-      <img src="https://img.shields.io/badge/-Core%20Contributor-d4af37?style=flat-square" /><br />
+      <img src="https://img.shields.io/badge/-Core%20Contributor-d4af37?style=flat-square" />
     </td>
     <td align="center">
       <a href="https://github.com/Esmaili963">
@@ -144,7 +170,7 @@ pip install pygame-ce numpy
         <b>👑Esmaili963</b>
       </a>
       <br />
-      <img src="https://img.shields.io/badge/-Core%20Contributor-d4af37?style=flat-square" /><br />
+      <img src="https://img.shields.io/badge/-Core%20Contributor-d4af37?style=flat-square" />
     </td>
     <td align="center">
       <a href="https://github.com/YALDAKHOSHPEY">
