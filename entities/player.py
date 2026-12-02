@@ -77,7 +77,6 @@ class Player:
             self.x += self.vel_x * dt
 
         self.x = clamp(self.x, ROAD_LEFT + 2, ROAD_RIGHT - self.WIDTH - 2)
-
         target_tilt = (self.vel_x + self.slide_vel) / self.SPEED * 8
         self.tilt += (target_tilt - self.tilt) * 10 * dt
 
