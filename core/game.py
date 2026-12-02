@@ -77,7 +77,6 @@ class Game:
         self.toast_ach = None
         self.toast_timer = 0.0
         self.toast_max = 3.0
-
         self._last_dt = 1 / 60
         self._gameplay_surf = pg.Surface((WIDTH, HEIGHT), 0, self.screen)
 
