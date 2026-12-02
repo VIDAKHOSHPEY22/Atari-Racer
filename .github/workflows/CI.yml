@@ -5,10 +5,12 @@ on:
     branches: [ main ]
     paths:
       - '**.py'
+      - '.github/workflows/CI.yml'
   pull_request:
     branches: [ main ]
     paths:
       - '**.py'
+      - '.github/workflows/CI.yml'
 
 jobs:
   syntax-check:
