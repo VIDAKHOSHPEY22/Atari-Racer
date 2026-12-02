@@ -25,16 +25,9 @@ class Player:
         self.slide_vel = 0.0
         self.slide_timer = 0.0
         self.hazard_lockout = 0.0
-        self._cache_surf = None
-        self._cache_key = None
-        self._prerender()
 
-    def _prerender(self):
-        key = self.skin.name
-        if self._cache_key != key:
-            self._cache_surf = pg.Surface((self.WIDTH + 12, self.HEIGHT + 12), pg.SRCALPHA)
-            draw_car(self._cache_surf, 6, 6, self.WIDTH, self.HEIGHT, self.skin, player=True)
-            self._cache_key = key
+        self._cache_surf = pg.Surface((self.WIDTH + 12, self.HEIGHT + 12), pg.SRCALPHA)
+        draw_car(self._cache_surf, 6, 6, self.WIDTH, self.HEIGHT, self.skin, player=True)
 
     def apply_boost(self):
         self.boost_timer = 1.5
@@ -68,11 +61,10 @@ class Player:
                 self.vel_x = max(self.vel_x - accel * dt, -self.SPEED)
             elif keys[pg.K_RIGHT]:
                 self.vel_x = min(self.vel_x + accel * dt, self.SPEED)
-            else:
-                if abs(self.vel_x) > 0:
-                    self.vel_x -= math.copysign(min(decel * dt, abs(self.vel_x)), self.vel_x)
-                    if abs(self.vel_x) < 1:
-                        self.vel_x = 0
+            elif abs(self.vel_x) > 0:
+                self.vel_x -= math.copysign(min(decel * dt, abs(self.vel_x)), self.vel_x)
+                if abs(self.vel_x) < 1:
+                    self.vel_x = 0
 
             self.x += self.vel_x * dt
 
@@ -96,9 +88,7 @@ class Player:
             surface.blit(glow, (int(self.x) - 10, int(self.y) - 10))
 
         if abs(self.tilt) > 0.3:
-            temp_surf = pg.Surface((self.WIDTH + 12, self.HEIGHT + 12), pg.SRCALPHA)
-            temp_surf.blit(self._cache_surf, (0, 0))
-            rot = pg.transform.rotate(temp_surf, -self.tilt)
+            rot = pg.transform.rotate(self._cache_surf, -self.tilt)
             surface.blit(rot, rot.get_rect(center=(cx, cy)))
         else:
             surface.blit(self._cache_surf, (int(self.x) - 6, int(self.y) - 6))
