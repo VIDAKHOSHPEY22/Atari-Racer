@@ -5,12 +5,10 @@ on:
     branches: [ main ]
     paths:
       - '**.py'
-      - '.github/workflows/CI.yml'
   pull_request:
     branches: [ main ]
     paths:
       - '**.py'
-      - '.github/workflows/CI.yml'
 
 jobs:
   syntax-check:
@@ -42,41 +40,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
       - name: Install SDL dependencies for headless pygame
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y xvfb x11-utils
-          echo "### SDL / Xvfb Setup" >> $GITHUB_STEP_SUMMARY
-          echo "- xvfb installed: $(dpkg -s xvfb | grep Version)" >> $GITHUB_STEP_SUMMARY
-          echo "- Display target: :99" >> $GITHUB_STEP_SUMMARY
-      - name: Start Xvfb
-        run: |
-          Xvfb :99 -screen 0 800x600x24 &
-          echo "DISPLAY=:99" >> $GITHUB_ENV
-          sleep 2
-      - name: Verify display and capture screenshot
-        run: |
-          python -c "
-          import pygame
-          pygame.init()
-          screen = pygame.display.set_mode((800, 600))
-          screen.fill((30, 30, 60))
-          pygame.draw.circle(screen, (255, 220, 70), (400, 300), 50)
-          pygame.display.flip()
-          pygame.image.save(screen, 'ci_display_check.png')
-          pygame.quit()
-          "
-          xwininfo -root -tree >> $GITHUB_STEP_SUMMARY || true
-      - name: Upload display check screenshot
-        uses: actions/upload-artifact@v4
-        with:
-          name: ci-display-check
-          path: ci_display_check.png
+        run: sudo apt-get update && sudo apt-get install -y xvfb
       - name: Import all modules
-        run: python -c "import core.game, core.state, core.settings, entities.player, entities.road, entities.coin, entities.obstacles, systems.hud, systems.sound, systems.achievements, systems.particle, ui.button, ui.menus, utils.drawing, utils.helpers, utils.persistence, data.skins, data.upgrades, data.achievements"
+        run: xvfb-run -a python -c "import core.game, core.state, core.settings, entities.player, entities.road, entities.coin, entities.obstacles, systems.hud, systems.sound, systems.achievements, systems.particle, ui.button, ui.menus, utils.drawing, utils.helpers, utils.persistence, data.skins, data.upgrades, data.achievements"
       - name: Run tests
-        run: pytest -v --junit-xml=report.xml
-      - name: Upload test report
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-report
-          path: report.xml
+        run: xvfb-run -a pytest -v
