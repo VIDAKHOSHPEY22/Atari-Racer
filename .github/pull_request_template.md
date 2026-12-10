@@ -34,14 +34,15 @@ Closes #
 
 ## Checklist
 
-- [ ] My code follows the existing style of the project
-- [ ] I have not introduced any unnecessary dependencies
-- [ ] I have updated `Checklist.md` if this closes an open issue
-- [ ] I have added comments where the code is non-obvious
-- [ ] I have read and agree to the [MIT License](../LICENCE) terms
+- [ ] My code follows the existing style of the project.
+- [ ] I have not introduced any unnecessary dependencies.
+- [ ] I have updated `Checklist.md` if this closes an open issue.
+- [ ] I have added comments where the code is non-obvious.
+- [ ] I have read and agreed to the [MIT License](../LICENCE).
+- [ ] I have **NOT used AI to add useless code/documentation**.
 
 ---
 
-## Notes
+## Optional Notes
 
-<!-- Optional. Anything you want to flag to the maintainer — design decisions, trade-offs, or areas you are unsure about. Leave blank if not applicable. -->
+<!-- Anything you want to flag to the maintainer: Design decisions, trade-offs, or areas you are unsure about. Leave blank if not applicable. -->
