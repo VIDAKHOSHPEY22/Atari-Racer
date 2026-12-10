@@ -29,7 +29,7 @@ The game uses an 800 × 600 logical canvas. Its resizable window scales the orig
 ## Quick Start
 
 ```bash
-git clone https://github.com/VIDAKHOSHPEY22/Racing-car-game.git
+git clone https://github.com/VIDAKHOSHPEY22/Atari-Racer.git
 cd Racing-car-game
 
 python -m pip install -r requirements.txt
