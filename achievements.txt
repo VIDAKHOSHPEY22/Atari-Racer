@@ -1,1 +1,1 @@
-first_coin
+big_spender,boost_10,coin_100,first_coin,survive_60,unlucky

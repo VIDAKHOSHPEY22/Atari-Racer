@@ -19,8 +19,8 @@ class MenuRenderer:
         btn_w = min(200, max(160, WIDTH // 5))
         cx = WIDTH // 2
 
-        self.btn_play = Button(cx - 110, 490, 220, 52, "START RACE")
-        self.btn_garage = Button(cx - 70, 552, 140, 36, "GARAGE", (60, 60, 110))
+        self.btn_play = Button(cx - 110, 470, 220, 48, "START RACE")
+        self.btn_garage = Button(cx - 70, 526, 140, 38, "GARAGE", (60, 60, 110))
         self.btn_garage_back = Button(cx - btn_w // 2, 530, btn_w, 44, "BACK")
 
         self.btn_upgrade_speed = Button(cx - 180, 230, 360, 48, "")
@@ -78,7 +78,7 @@ class MenuRenderer:
         name_surf = f_small.render(skin.name, True, WHITE)
         screen.blit(name_surf, (cx - name_surf.get_width() // 2, 300))
 
-        mouse = pg.mouse.get_pos()
+        mouse = Button._window_to_logical(pg.mouse.get_pos())
         for rect, direction in [(self._arrow_left_rect, "left"), (self._arrow_right_rect, "right")]:
             col = GREEN if rect.collidepoint(mouse) else (70, 70, 75)
             if rect.collidepoint(mouse):

@@ -83,9 +83,23 @@ class Player:
         cy = int(self.y + self.HEIGHT // 2)
 
         if self.boost_timer > 0:
-            glow = pg.Surface((self.WIDTH + 20, self.HEIGHT + 20), pg.SRCALPHA)
-            pg.draw.ellipse(glow, (*self.skin.accent, 90), glow.get_rect())
-            surface.blit(glow, (int(self.x) - 10, int(self.y) - 10))
+            pulse = 0.75 + 0.25 * math.sin(ticks * 0.035)
+            glow = pg.Surface((self.WIDTH + 24, self.HEIGHT + 28), pg.SRCALPHA)
+            pg.draw.ellipse(glow, (*self.skin.accent, int(70 * pulse)), glow.get_rect())
+            surface.blit(glow, (int(self.x) - 12, int(self.y) - 12))
+            # Animated nitro flames trail behind the car.
+            flame_h = random.randint(13, 25)
+            flame_w = random.randint(9, 17)
+            flame_x = cx + random.randint(-7, 7)
+            flame_y = int(self.y + self.HEIGHT - 3)
+            pg.draw.polygon(surface, (255, 90, 20), [
+                (flame_x - flame_w, flame_y), (flame_x + flame_w, flame_y),
+                (flame_x + random.randint(-3, 3), flame_y + flame_h)
+            ])
+            pg.draw.polygon(surface, (255, 220, 90), [
+                (flame_x - flame_w // 2, flame_y), (flame_x + flame_w // 2, flame_y),
+                (flame_x, flame_y + flame_h // 2)
+            ])
 
         if abs(self.tilt) > 0.3:
             rot = pg.transform.rotate(self._cache_surf, -self.tilt)
