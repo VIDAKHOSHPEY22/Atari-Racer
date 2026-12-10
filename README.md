@@ -323,7 +323,6 @@ The executable is generated in the `dist` directory. Test the packaged build on 
 ---
 
 ## Contributors
-
 <table align="center">
   <tr>
     <td align="center">
@@ -387,12 +386,6 @@ The executable is generated in the `dist` directory. Test the packaged build on 
     </td>
   </tr>
 </table>
-
----
-
-## Contact
-
-📧 vidatwin18@gmail.com
 
 ---
 
