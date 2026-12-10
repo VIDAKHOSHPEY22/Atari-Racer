@@ -34,7 +34,6 @@ class SoundManager:
             return {k: dummy for k in ("coin", "boost", "levelup", "hit", "explosion", "powerup")}
         
         sr = 22050
-        
         def _buf(duration):
             n = int(sr * duration)
             return n, np.arange(n) / sr
