@@ -323,66 +323,64 @@ The executable is generated in the `dist` directory. Test the packaged build on 
 ---
 
 ## Contributors
-<table align="center">
-  <tr>
-    <td align="center">
-      <a href="https://github.com/TheM1ddleM1n">
-        <img src="https://github.com/TheM1ddleM1n.png?size=80" width="70" height="70" style="border-radius:50%;" />
-        <br />
-        <b>👑 TheM1ddleM1n</b>
-      </a>
-      <br />
-      <img src="https://img.shields.io/badge/-Co--Owner-blue?style=flat-square" />
-    </td>
-  </tr>
-</table>
 
 <table align="center">
   <tr>
     <td align="center">
-      <a href="https://github.com/procopioos">
-        <img src="https://github.com/procopioos.png?size=80" width="70" height="70" style="border-radius:50%;" />
+      <a href="https://github.com/TheM1ddleM1n">
+        <img src="https://github.com/TheM1ddleM1n.png?size=80" width="70" height="70" alt="TheM1ddleM1n" />
         <br />
-        <b>👑 procopioos</b>
+        <b>TheM1ddleM1n</b>
       </a>
       <br />
-      <img src="https://img.shields.io/badge/-Core%20Contributor-d4af37?style=flat-square" />
+      <img src="https://img.shields.io/badge/-Co--Owner-blue?style=flat-square" alt="Co-Owner" />
+    </td>
+    <td align="center">
+      <a href="https://github.com/procopioos">
+        <img src="https://github.com/procopioos.png?size=80" width="70" height="70" alt="procopioos" />
+        <br />
+        <b>procopioos</b>
+      </a>
+      <br />
+      <img src="https://img.shields.io/badge/-Core%20Contributor-d4af37?style=flat-square" alt="Core Contributor" />
     </td>
     <td align="center">
       <a href="https://github.com/Esmaili963">
-        <img src="https://github.com/Esmaili963.png?size=80" width="70" height="70" style="border-radius:50%;" />
+        <img src="https://github.com/Esmaili963.png?size=80" width="70" height="70" alt="Esmaili963" />
         <br />
-        <b>👑 Esmaili963</b>
+        <b>Esmaili963</b>
       </a>
       <br />
-      <img src="https://img.shields.io/badge/-Core%20Contributor-d4af37?style=flat-square" />
+      <img src="https://img.shields.io/badge/-Core%20Contributor-d4af37?style=flat-square" alt="Core Contributor" />
     </td>
+  </tr>
+  <tr>
     <td align="center">
       <a href="https://github.com/YALDAKHOSHPEY">
-        <img src="https://github.com/YALDAKHOSHPEY.png?size=80" width="70" height="70" style="border-radius:50%;" />
+        <img src="https://github.com/YALDAKHOSHPEY.png?size=80" width="70" height="70" alt="Yalda" />
         <br />
         <b>Yalda</b>
       </a>
       <br />
-      <small>Contributor</small>
+      <img src="https://img.shields.io/badge/-Contributor-lightgrey?style=flat-square" alt="Contributor" />
     </td>
     <td align="center">
       <a href="https://github.com/anannyami">
-        <img src="https://github.com/anannyami.png?size=80" width="70" height="70" style="border-radius:50%;" />
+        <img src="https://github.com/anannyami.png?size=80" width="70" height="70" alt="Ananya" />
         <br />
         <b>Ananya</b>
       </a>
       <br />
-      <small>Contributor</small>
+      <img src="https://img.shields.io/badge/-Contributor-lightgrey?style=flat-square" alt="Contributor" />
     </td>
     <td align="center">
       <a href="https://github.com/saurav714">
-        <img src="https://github.com/saurav714.png?size=80" width="70" height="70" style="border-radius:50%;" />
+        <img src="https://github.com/saurav714.png?size=80" width="70" height="70" alt="Saurav" />
         <br />
         <b>Saurav</b>
       </a>
       <br />
-      <small>Contributor</small>
+      <img src="https://img.shields.io/badge/-Contributor-lightgrey?style=flat-square" alt="Contributor" />
     </td>
   </tr>
 </table>
