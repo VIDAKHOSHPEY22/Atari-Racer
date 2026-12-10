@@ -88,3 +88,23 @@ def test_oil_slick_angle_changes_on_update():
     angle_before = oil.angle
     oil.update(0.1)
     assert oil.angle != angle_before
+
+
+def test_cone_moves_and_has_collision_rect():
+    from entities.obstacles import Cone
+    cone = Cone(200, 300)
+    before = cone.y
+    assert cone.update(0.1) is False
+    assert cone.y > before
+    assert cone.get_rect().width > 0
+    assert cone.get_rect().height > 0
+
+
+def test_speed_bump_moves_and_has_collision_rect():
+    from entities.obstacles import SpeedBump
+    bump = SpeedBump(200, 300)
+    before = bump.y
+    assert bump.update(0.1) is False
+    assert bump.y > before
+    assert bump.get_rect().width > 0
+    assert bump.get_rect().height > 0

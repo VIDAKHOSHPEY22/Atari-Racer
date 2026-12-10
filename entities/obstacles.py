@@ -122,3 +122,58 @@ class OilSlick:
 
     def get_rect(self):
         return pg.Rect(self.x, self.y, self.WIDTH, self.HEIGHT)
+
+
+class Cone:
+    WIDTH, HEIGHT = 24, 34
+    _surf = None
+
+    def __init__(self, x, speed):
+        self.x = float(x)
+        self.y = float(-self.HEIGHT - 4)
+        self.speed = speed
+        if Cone._surf is None:
+            s = pg.Surface((self.WIDTH + 8, self.HEIGHT + 8), pg.SRCALPHA)
+            pg.draw.polygon(s, (245, 105, 25), [(16, 2), (27, 37), (5, 37)])
+            pg.draw.polygon(s, (255, 230, 190), [(13, 20), (22, 20), (24, 27), (11, 27)])
+            pg.draw.ellipse(s, (35, 35, 35), (3, 35, 27, 7))
+            Cone._surf = s
+
+    def update(self, dt):
+        self.y += self.speed * dt
+        return self.y > HEIGHT
+
+    def draw(self, surface):
+        surface.blit(Cone._surf, (int(self.x) - 4, int(self.y) - 4))
+
+    def get_rect(self):
+        return pg.Rect(int(self.x) + 4, int(self.y) + 5, self.WIDTH - 8, self.HEIGHT - 7)
+
+
+class SpeedBump:
+    WIDTH, HEIGHT = 68, 18
+    _surf = None
+
+    def __init__(self, x, speed):
+        self.x = float(x)
+        self.y = float(-self.HEIGHT - 4)
+        self.speed = speed
+        self.phase = random.random() * math.tau
+        if SpeedBump._surf is None:
+            s = pg.Surface((self.WIDTH, self.HEIGHT + 8), pg.SRCALPHA)
+            pg.draw.rect(s, (30, 30, 34), (0, 4, self.WIDTH, self.HEIGHT), border_radius=5)
+            for i in range(6):
+                x0 = 4 + i * 11
+                pg.draw.polygon(s, (245, 190, 45), [(x0, 5), (x0 + 7, 5), (x0 + 1, 17), (x0 - 6, 17)])
+            SpeedBump._surf = s
+
+    def update(self, dt):
+        self.y += self.speed * dt
+        self.phase += dt * 5
+        return self.y > HEIGHT
+
+    def draw(self, surface):
+        surface.blit(SpeedBump._surf, (int(self.x), int(self.y)))
+
+    def get_rect(self):
+        return pg.Rect(int(self.x) + 3, int(self.y) + 5, self.WIDTH - 6, self.HEIGHT - 3)

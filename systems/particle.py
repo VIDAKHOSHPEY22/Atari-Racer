@@ -39,6 +39,17 @@ def update_and_draw(surface, dt):
     _particles.clear()
     _particles.extend(keep)
 
+def spawn_sparks(x, y, count=24):
+    """Bright, short-lived sparks used by collisions and near misses."""
+    import random
+    palette = ((255, 220, 90), (255, 145, 35), (235, 235, 245), (255, 70, 45))
+    for _ in range(count):
+        angle = random.uniform(0, math.tau)
+        speed = random.uniform(130, 520)
+        lifetime = random.uniform(0.18, 0.55)
+        color = random.choice(palette)
+        spawn(x, y, math.cos(angle) * speed, math.sin(angle) * speed, color, lifetime)
+
 def clear():
     _particles.clear()
     _surf_cache.clear()

@@ -1,6 +1,10 @@
 import pygame as pg
-import numpy as np
 from core.settings import HAS_NUMPY
+
+try:
+    import numpy as np
+except ImportError:
+    np = None
 
 class SoundManager:
     def __init__(self):

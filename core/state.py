@@ -152,7 +152,12 @@ class GameOverState(GameState):
         game.achievements.save()
 
     def exit(self, game): pass
-    def update(self, game, dt): pass
+
+    def update(self, game, dt):
+        # Let the final crash impact and particles finish animating on the game-over screen.
+        game._last_dt = dt
+        game.shake_timer = max(0.0, game.shake_timer - dt)
+        game.hit_flash_timer = max(0.0, game.hit_flash_timer - dt)
 
     def draw(self, game, screen):
         game.draw_gameplay(screen)

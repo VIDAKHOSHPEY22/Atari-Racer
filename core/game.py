@@ -6,7 +6,7 @@ from core.settings import *
 from core.state import MenuState, GarageState, PlayingState, PausedState, GameOverState
 from entities.player import Player
 from entities.road import Road
-from entities.obstacles import ObstacleCar, Barrier, OilSlick
+from entities.obstacles import ObstacleCar, Barrier, OilSlick, Cone, SpeedBump
 from entities.coin import Coin
 from systems.sound import SoundManager
 import systems.particle as particle
@@ -22,7 +22,8 @@ from data.upgrades import upgrade_speed_cost, upgrade_life_cost
 class Game:
     def __init__(self):
         pg.init()
-        self.screen = pg.display.set_mode((WIDTH, HEIGHT))
+        self.screen = pg.display.set_mode((WIDTH, HEIGHT), pg.RESIZABLE)
+        self.logical_screen = pg.Surface((WIDTH, HEIGHT)).convert()
         pg.display.set_caption("ATARI RACER")
         self.clock = pg.time.Clock()
         self.running = True
@@ -73,6 +74,13 @@ class Game:
         self.multiplier = 1.0
         self.clean_run = True
         self.coins_spent = 0
+        self.combo = 0
+        self.combo_timer = 0.0
+        self.combo_multiplier = 1.0
+        self.shake_timer = 0.0
+        self.shake_strength = 0.0
+        self.crash_slow_timer = 0.0
+        self.near_misses = 0
 
         self.toast_ach = None
         self.toast_timer = 0.0
@@ -100,12 +108,21 @@ class Game:
         self._overlay_btn_w = btn_w
 
     def _layout_overlay_buttons(self, by, include_quit=False):
-        bw = self._overlay_btn_w
-        bx = WIDTH // 2 - bw // 2
-        self.btn_restart.rect = pg.Rect(bx, by + 148, bw, 46)
-        self.btn_menu.rect = pg.Rect(bx, by + 200, bw, 46)
+        """Place overlay buttons inside their panel with consistent spacing."""
+        cx = WIDTH // 2
+
         if include_quit:
-            self.btn_quit.rect = pg.Rect(bx, by + 252, bw, 46)
+            # Game-over: three clearly separated, vertically stacked buttons.
+            bw, bh = 190, 42
+            bx = cx - bw // 2
+            self.btn_restart.rect = pg.Rect(bx, by + 226, bw, bh)
+            self.btn_menu.rect = pg.Rect(bx, by + 276, bw, bh)
+            self.btn_quit.rect = pg.Rect(bx, by + 326, bw, bh)
+        else:
+            # Pause: two side-by-side buttons, centered in the panel.
+            bw, bh, gap = 158, 46, 14
+            self.btn_restart.rect = pg.Rect(cx - gap // 2 - bw, by + 112, bw, bh)
+            self.btn_menu.rect = pg.Rect(cx + gap // 2, by + 112, bw, bh)
 
     def change_state(self, new_state):
         self.states[self.current_state].exit(self)
@@ -142,6 +159,13 @@ class Game:
         self.time_survived = 0.0
         self.multiplier = 1.0
         self.clean_run = True
+        self.combo = 0
+        self.combo_timer = 0.0
+        self.combo_multiplier = 1.0
+        self.shake_timer = 0.0
+        self.shake_strength = 0.0
+        self.crash_slow_timer = 0.0
+        self.near_misses = 0
 
         self.achievements.record("runs_played")
 
@@ -157,14 +181,14 @@ class Game:
         return max(OBS_MIN_INTERVAL, OBS_BASE_INTERVAL - ramp)
 
     def try_boost(self):
-        if self.score >= 100 and self.player.boost_timer <= 0:
-            self.score -= 100
+        if self.score >= 50 and self.player.boost_timer <= 0:
+            self.score -= 50
             self.player.apply_boost()
             self.set_feedback("BOOST!", 0.8)
             self.sound.play("boost")
             self.achievements.record("boosts_used")
         else:
-            self.set_feedback("100 PTS NEEDED", 0.7)
+            self.set_feedback("50 PTS NEEDED", 0.7)
 
     def set_feedback(self, text, duration):
         self.fb_text = text
@@ -173,16 +197,25 @@ class Game:
 
     def update_game(self, dt):
         self._last_dt = dt
+        if self.crash_slow_timer > 0:
+            dt *= 0.72
         self.time_survived += dt
         self.invincibility_timer = max(0.0, self.invincibility_timer - dt)
         self.level_flash_timer = max(0.0, self.level_flash_timer - dt)
         self.hit_flash_timer = max(0.0, self.hit_flash_timer - dt)
 
-        self.multiplier = get_time_multiplier(self.time_survived)
+        if self.combo_timer > 0:
+            self.combo_timer = max(0.0, self.combo_timer - dt)
+            if self.combo_timer <= 0:
+                self.combo = 0
+                self.combo_multiplier = 1.0
+        self.shake_timer = max(0.0, self.shake_timer - dt)
+        self.crash_slow_timer = max(0.0, self.crash_slow_timer - dt)
+        self.multiplier = min(5.0, get_time_multiplier(self.time_survived) * self.combo_multiplier)
 
         self.player.update(dt, pg.key.get_pressed())
 
-        self.scroll_speed = 300 + min(self.time_survived / 60.0, 3.0) * 200
+        self.scroll_speed = min(760, 300 + min(self.time_survived / 60.0, 3.0) * 170 + (self.level - 1) * 18)
         self.road.scroll_speed = self.scroll_speed * self.player.get_speed_factor()
         self.road.update(dt)
 
@@ -203,6 +236,7 @@ class Game:
         for car in self.obs_cars[:]:
             if car.update(dt):
                 self.obs_cars.remove(car)
+                self._on_obstacle_pass(car)
                 continue
             if not invincible and car.get_rect().colliderect(player_rect):
                 self._on_hit(car.get_rect().clip(player_rect))
@@ -211,6 +245,8 @@ class Game:
         for obj in self.obs_misc[:]:
             if obj.update(dt):
                 self.obs_misc.remove(obj)
+                if not isinstance(obj, OilSlick):
+                    self._on_obstacle_pass(obj)
                 continue
             if obj.get_rect().colliderect(player_rect):
                 if isinstance(obj, OilSlick):
@@ -240,7 +276,7 @@ class Game:
                 self.toast_ach = ach
                 self.toast_timer = self.toast_max
 
-        if self.score >= level_threshold(self.level):
+        while self.score >= level_threshold(self.level):
             self.level += 1
             self.level_flash_timer = 1.0
             self.set_feedback(f"LEVEL {self.level}!", 1.0)
@@ -266,14 +302,18 @@ class Game:
         barrier_x = lc - Barrier.WIDTH // 2
         oil_x = lc - OilSlick.WIDTH // 2
         roll = random.random()
-        if roll < 0.60:
+        if roll < 0.48:
             self.obs_cars.append(ObstacleCar(lane, spd))
-        elif roll < 0.88:
+        elif roll < 0.65:
             if int(barrier_x) not in occupied_x:
                 self.obs_misc.append(Barrier(barrier_x, spd))
-        else:
+        elif roll < 0.79:
             if int(oil_x) not in occupied_x:
                 self.obs_misc.append(OilSlick(oil_x, spd * 0.8))
+        elif roll < 0.90:
+            self.obs_misc.append(Cone(lc - Cone.WIDTH // 2, spd * 1.08))
+        else:
+            self.obs_misc.append(SpeedBump(lc - SpeedBump.WIDTH // 2, spd * 0.92))
 
     def _spawn_coins(self):
         existing = set()
@@ -299,9 +339,17 @@ class Game:
             cx = self.player.x + Player.WIDTH // 2
             cy = self.player.y + Player.HEIGHT // 2
 
-        particle.spawn_burst(cx, cy, RED, 8, 220, 0.6)
+        particle.spawn_burst(cx, cy, RED, 18, 260, 0.65)
+        particle.spawn_sparks(cx, cy, 30)
+        particle.spawn_burst(cx, cy, (235, 235, 245), 10, 170, 0.35)
 
-        self.hit_flash_timer = 0.25
+        self.hit_flash_timer = 0.42
+        self.shake_timer = 0.42
+        self.shake_strength = 13 if self.lives > 0 else 19
+        self.crash_slow_timer = 0.16
+        self.combo = 0
+        self.combo_timer = 0.0
+        self.combo_multiplier = 1.0
         self.sound.play("hit")
 
         if self.lives <= 0:
@@ -311,6 +359,31 @@ class Game:
             self.sound.play("explosion")
         else:
             self.invincibility_timer = 2.0
+
+    def _on_obstacle_pass(self, obstacle):
+        """Reward clean overtakes and build a short combo chain."""
+        self.combo += 1
+        self.combo_timer = 2.4
+        if self.combo >= 25:
+            self.combo_multiplier = 4.0
+        elif self.combo >= 18:
+            self.combo_multiplier = 3.0
+        elif self.combo >= 12:
+            self.combo_multiplier = 2.5
+        elif self.combo >= 7:
+            self.combo_multiplier = 2.0
+        elif self.combo >= 3:
+            self.combo_multiplier = 1.5
+        else:
+            self.combo_multiplier = 1.0
+        self.multiplier = min(5.0, get_time_multiplier(self.time_survived) * self.combo_multiplier)
+        base = 2 if isinstance(obstacle, ObstacleCar) else 1
+        gain = max(1, int(base * self.multiplier))
+        self.score += gain
+        self.run_coins += gain
+        if self.combo in (3, 7, 12, 18, 25):
+            self.set_feedback(f"{self.combo} COMBO  x{self.combo_multiplier:g}", 0.9)
+            particle.spawn_burst(self.player.x + Player.WIDTH // 2, self.player.y, CYAN, 8, 130, 0.35)
 
     def _on_coin(self, x, y):
         gain = int(COIN_BASE_VALUE * self.multiplier)
@@ -349,7 +422,13 @@ class Game:
 
         particle.update_and_draw(self._gameplay_surf, self._last_dt)
 
-        screen.blit(self._gameplay_surf, (0, 0))
+        if self.shake_timer > 0:
+            strength = self.shake_strength * (self.shake_timer / 0.42)
+            offset = (random.randint(-int(strength), int(strength)), random.randint(-int(strength * 0.65), int(strength * 0.65)))
+        else:
+            offset = (0, 0)
+        screen.fill(BLACK)
+        screen.blit(self._gameplay_surf, offset)
 
         self.hud.draw(
             screen, self.score, self.level, self.time_survived,
@@ -361,8 +440,8 @@ class Game:
 
         self._draw_feedback(screen)
 
-        if self.score >= 100 and self.player.boost_timer <= 0:
-            hint = self.fonts[2].render("SPACE = BOOST (100 pts)", True, (255, 200, 0))
+        if self.score >= 50 and self.player.boost_timer <= 0:
+            hint = self.fonts[2].render("SPACE = BOOST (50 pts)", True, (255, 200, 0))
             hint.set_alpha(160 + int(60 * abs(math.sin(pg.time.get_ticks() / 200))))
             screen.blit(hint, (WIDTH - 200, HEIGHT - 30))
 
@@ -371,6 +450,10 @@ class Game:
 
         if self.hit_flash_timer > 0:
             self._draw_hit_flash(screen)
+
+        if self.combo > 1 and self.combo_timer > 0:
+            combo_text = self.fonts[2].render(f"COMBO  {self.combo}  x{self.combo_multiplier:g}", True, CYAN)
+            screen.blit(combo_text, (18, HEIGHT - 34))
 
         if self.toast_timer > 0 and self.toast_ach:
             self.hud.draw_achievement_toast(screen, self.toast_ach, self.toast_timer, self.toast_max)
@@ -393,9 +476,10 @@ class Game:
         screen.blit(t, t.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 40)))
 
     def _draw_hit_flash(self, screen):
-        alpha = int(clamp(self.hit_flash_timer / 0.25 * 180, 0, 180))
+        alpha = int(clamp(self.hit_flash_timer / 0.42 * 190, 0, 190))
         s = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)
-        pg.draw.rect(s, (255, 0, 0, alpha), (0, 0, WIDTH, HEIGHT), 14)
+        pg.draw.rect(s, (255, 35, 20, alpha), (0, 0, WIDTH, HEIGHT), 18)
+        pg.draw.rect(s, (255, 220, 170, max(0, alpha // 3)), (7, 7, WIDTH - 14, HEIGHT - 14), 3)
         screen.blit(s, (0, 0))
 
     def draw_overlay(self, screen, title_text, title_color, box_h, box_border_color):
@@ -416,24 +500,40 @@ class Game:
 
     def draw_pause_overlay(self, screen, confirm_pending):
         if not confirm_pending:
-            by = self.draw_overlay(screen, "PAUSED", YELLOW, 180, (255, 255, 255, 60))
+            by = self.draw_overlay(
+                screen, "PAUSED", YELLOW, 230,
+                (255, 255, 255, 75)
+            )
             self._layout_overlay_buttons(by)
             self.btn_restart.text = "RESTART"
             self.btn_menu.text = "MAIN MENU"
+
             self.btn_restart.draw(screen, self.fonts[1])
             self.btn_menu.draw(screen, self.fonts[1])
-            hint = self.fonts[2].render("P to resume", True, GRAY)
-            screen.blit(hint, (WIDTH // 2 - hint.get_width() // 2, by + 120))
+
+            hint = self.fonts[2].render("Press P to resume", True, GRAY)
+            screen.blit(
+                hint,
+                hint.get_rect(center=(WIDTH // 2, by + 184))
+            )
         else:
-            by = self.draw_overlay(screen, "ARE YOU SURE?", YELLOW, 150, (255, 255, 255, 60))
+            by = self.draw_overlay(
+                screen, "ARE YOU SURE?", YELLOW, 190,
+                (255, 255, 255, 75)
+            )
             cx = WIDTH // 2
-            self.btn_pause_yes.rect = pg.Rect(cx - 95, by + 90, 85, 42)
-            self.btn_pause_no.rect = pg.Rect(cx + 10, by + 90, 85, 42)
+            self.btn_pause_yes.rect = pg.Rect(cx - 105, by + 112, 95, 44)
+            self.btn_pause_no.rect = pg.Rect(cx + 10, by + 112, 95, 44)
+            self.btn_pause_yes.text = "YES"
+            self.btn_pause_no.text = "NO"
             self.btn_pause_yes.draw(screen, self.fonts[1])
             self.btn_pause_no.draw(screen, self.fonts[1])
 
     def draw_game_over_overlay(self, screen):
-        by = self.draw_overlay(screen, "GAME OVER", RED, 340, (200, 30, 30, 100))
+        by = self.draw_overlay(
+            screen, "GAME OVER", RED, 420,
+            (220, 55, 55, 150)
+        )
 
         f_small, f_tiny = self.fonts[1], self.fonts[2]
         cx = WIDTH // 2
@@ -441,32 +541,52 @@ class Game:
         mins = int(self.time_survived) // 60
         secs = int(self.time_survived) % 60
 
-        for text, color, dy in [
-            (f"SCORE   {self.score}", WHITE, 62),
-            (f"LEVEL   {self.level}", CYAN, 90),
-            (f"TIME    {mins:01d}:{secs:02d}", WHITE, 118),
+        for label, color, dy in [
+            (f"SCORE   {self.score}", WHITE, 66),
+            (f"LEVEL   {self.level}", CYAN, 96),
+            (f"TIME    {mins:01d}:{secs:02d}", WHITE, 126),
         ]:
-            t = f_small.render(text, True, color)
-            screen.blit(t, (cx - t.get_width() // 2, by + dy))
+            text_surface = f_small.render(label, True, color)
+            screen.blit(
+                text_surface,
+                text_surface.get_rect(center=(cx, by + dy))
+            )
 
         if self.score >= self.high_score:
-            hs_surf = f_small.render("NEW HIGH SCORE!", True, YELLOW)
+            high_score_surface = f_small.render(
+                "NEW HIGH SCORE!", True, YELLOW
+            )
         else:
-            hs_surf = f_tiny.render(f"BEST  {self.high_score}", True, GRAY)
-        screen.blit(hs_surf, (cx - hs_surf.get_width() // 2, by + 148))
+            high_score_surface = f_tiny.render(
+                f"BEST  {self.high_score}", True, GRAY
+            )
+        screen.blit(
+            high_score_surface,
+            high_score_surface.get_rect(center=(cx, by + 164))
+        )
 
-        coins_surf = f_tiny.render(f"COINS EARNED  {self.run_coins}", True, YELLOW)
-        screen.blit(coins_surf, (cx - coins_surf.get_width() // 2, by + 170))
+        coins_surface = f_tiny.render(
+            f"COINS EARNED  {self.run_coins}", True, YELLOW
+        )
+        screen.blit(
+            coins_surface,
+            coins_surface.get_rect(center=(cx, by + 192))
+        )
 
         self._layout_overlay_buttons(by, include_quit=True)
         self.btn_restart.text = "RESTART"
         self.btn_menu.text = "MAIN MENU"
+        self.btn_quit.text = "QUIT"
+
         self.btn_restart.draw(screen, f_small)
         self.btn_menu.draw(screen, f_small)
         self.btn_quit.draw(screen, f_small)
 
-        hint = f_tiny.render("R to restart", True, GRAY)
-        screen.blit(hint, (cx - hint.get_width() // 2, by + 308))
+        hint = f_tiny.render("Press R to restart", True, GRAY)
+        screen.blit(
+            hint,
+            hint.get_rect(center=(cx, by + 388))
+        )
 
     def run(self):
         while self.running:
@@ -477,8 +597,25 @@ class Game:
         pg.quit()
         sys.exit()
 
+    def _screen_to_game(self, pos):
+        """Convert window coordinates to the fixed 800x600 game canvas."""
+        sw, sh = self.screen.get_size()
+        scale = min(sw / WIDTH, sh / HEIGHT)
+        draw_w, draw_h = WIDTH * scale, HEIGHT * scale
+        offset_x, offset_y = (sw - draw_w) / 2, (sh - draw_h) / 2
+        x = (pos[0] - offset_x) / scale
+        y = (pos[1] - offset_y) / scale
+        if x < 0 or y < 0 or x >= WIDTH or y >= HEIGHT:
+            return (-1, -1)
+        return (int(x), int(y))
+
     def _handle_events(self):
         for event in pg.event.get():
+            if event.type == pg.VIDEORESIZE:
+                new_w = max(640, event.w)
+                new_h = max(480, event.h)
+                self.screen = pg.display.set_mode((new_w, new_h), pg.RESIZABLE)
+                continue
             if event.type == pg.QUIT:
                 self.running = False
                 if self.current_state == "playing":
@@ -487,11 +624,29 @@ class Game:
                 save_progress(self.wallet, self.upgrades)
                 save_high_score(self.high_score)
                 self.achievements.save()
+                return
+            if event.type in (pg.MOUSEBUTTONDOWN, pg.MOUSEBUTTONUP, pg.MOUSEMOTION):
+                event_data = event.dict.copy()
+                if hasattr(event, "pos"):
+                    event_data["pos"] = self._screen_to_game(event.pos)
+                if hasattr(event, "rel"):
+                    sw, sh = self.screen.get_size()
+                    scale = min(sw / WIDTH, sh / HEIGHT)
+                    event_data["rel"] = (int(event.rel[0] / scale), int(event.rel[1] / scale))
+                event = pg.event.Event(event.type, event_data)
             self.states[self.current_state].handle_event(self, event)
 
     def _update(self, dt):
         self.states[self.current_state].update(self, dt)
 
     def _draw(self):
-        self.states[self.current_state].draw(self, self.screen)
+        self.states[self.current_state].draw(self, self.logical_screen)
+
+        # Scale the logical game canvas to the resizable window without distorting it.
+        sw, sh = self.screen.get_size()
+        scale = min(sw / WIDTH, sh / HEIGHT)
+        target_size = (max(1, int(WIDTH * scale)), max(1, int(HEIGHT * scale)))
+        frame = pg.transform.smoothscale(self.logical_screen, target_size)
+        self.screen.fill(BLACK)
+        self.screen.blit(frame, ((sw - target_size[0]) // 2, (sh - target_size[1]) // 2))
         pg.display.flip()
