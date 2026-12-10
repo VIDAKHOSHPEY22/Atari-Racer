@@ -8,7 +8,7 @@ class Road:
     STRIPE_W = 10
     STRIPE_H = 60
     STRIPE_GAP = 100
-    LANE_DIVIDERS = [lc - 8 for lc in LANE_CENTERS]
+    LANE_DIVIDERS = [ROAD_LEFT + (ROAD_RIGHT - ROAD_LEFT) * i // 4 - 5 for i in (1, 2, 3)]
     RUMBLE_W = 18
     RUMBLE_PERIOD = 40
 
