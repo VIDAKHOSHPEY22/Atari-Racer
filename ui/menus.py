@@ -1,19 +1,16 @@
 import pygame as pg
-import math
 from core.settings import *
 from data.skins import CAR_SKINS
 from ui.button import Button
 from utils.drawing import draw_car, draw_arrow
-from utils.helpers import clamp
 
 class MenuRenderer:
+    BG_COLOR = (30, 32, 36)
+
     def __init__(self, fonts):
         self.fonts = fonts
         self.selected_skin = 0
         self._init_buttons()
-        self._grad_strip = pg.Surface((1, HEIGHT))
-        self._grad_cache_key = None
-        self._grad_surf = None
 
     def _init_buttons(self):
         btn_w = min(200, max(160, WIDTH // 5))
@@ -29,25 +26,17 @@ class MenuRenderer:
         self._arrow_left_rect = pg.Rect(cx - 150, 330, 44, 44)
         self._arrow_right_rect = pg.Rect(cx + 106, 330, 44, 44)
 
-    def _draw_bg(self, screen, elapsed):
-        key = int(elapsed * 10)
-        if key != self._grad_cache_key:
-            self._grad_cache_key = key
-            for y in range(HEIGHT):
-                shade = clamp(10 + int(25 * math.sin(y / 30 + elapsed)), 0, 255)
-                self._grad_strip.set_at((0, y), (shade, shade, min(shade + 10, 255)))
-            self._grad_surf = pg.transform.scale(self._grad_strip, (WIDTH, HEIGHT))
-        screen.blit(self._grad_surf, (0, 0))
+    def _draw_bg(self, screen):
+        screen.fill(self.BG_COLOR)
 
     def _draw_divider(self, screen, y):
         pg.draw.line(screen, (80, 80, 100), (WIDTH // 2 - 260, y), (WIDTH // 2 + 260, y), 1)
 
     def draw_menu(self, screen, high_score, wallet):
         f_main, f_small, f_tiny = self.fonts
-        elapsed = pg.time.get_ticks() / 1000
         cx = WIDTH // 2
 
-        self._draw_bg(screen, elapsed)
+        self._draw_bg(screen)
 
         title = f_main.render("ATARI RACER", True, YELLOW)
         tx = cx - title.get_width() // 2
@@ -90,7 +79,7 @@ class MenuRenderer:
         skin_dots_y = 368
         for i, _ in enumerate(CAR_SKINS):
             dot_x = cx - (len(CAR_SKINS) * 14) // 2 + i * 14 + 7
-            col = WHITE if i == self.selected_skin else (60, 60, 60)
+            col = WHITE if i == self.selected_skin else (90, 90, 90)
             pg.draw.circle(screen, col, (dot_x, skin_dots_y), 5)
 
         self._draw_divider(screen, 390)
@@ -107,10 +96,9 @@ class MenuRenderer:
 
     def draw_garage(self, screen, wallet, upgrades):
         f_main, f_small, f_tiny = self.fonts
-        elapsed = pg.time.get_ticks() / 1000
         cx = WIDTH // 2
 
-        self._draw_bg(screen, elapsed)
+        self._draw_bg(screen)
 
         title = f_main.render("GARAGE", True, YELLOW)
         screen.blit(title, (cx - title.get_width() // 2, 35))
@@ -202,5 +190,5 @@ class MenuRenderer:
                 wallet -= cost
                 upgrades["life"] += 1
                 return "upgrade", wallet, upgrades
-                
+
         return None, wallet, upgrades
