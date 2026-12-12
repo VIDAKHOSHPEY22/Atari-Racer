@@ -30,13 +30,13 @@ The game uses an 800 × 600 logical canvas. Its resizable window scales the orig
 
 ```bash
 git clone https://github.com/VIDAKHOSHPEY22/Atari-Racer.git
-cd Racing-car-game
+cd Atari-Racer
 
 python -m pip install -r requirements.txt
 python atari.py
 ```
 
-**Requirements:** Python 3.11 or newer.
+**Requirements:** Python 3.13.
 
 ---
 
@@ -255,7 +255,7 @@ python -m pytest
 ## Project Structure
 
 ```
-Racing-car-game/
+Atari-Racer/
 ├── atari.py
 ├── core/
 │   ├── game.py
