@@ -3,7 +3,6 @@ from collections import namedtuple
 Skin = namedtuple("Skin", "name body roof window wheel accent type")
 
 CAR_SKINS = [
-    Skin("Stealth", (20, 20, 25), (10, 10, 15), (40, 40, 60), (15, 15, 20), (180, 20, 20), "sedan"),
     Skin("Rally", (240, 240, 245), (230, 200, 30), (180, 220, 255), (30, 30, 35), (40, 80, 200), "sedan"),
     Skin("Retro", (210, 195, 160), (140, 100, 70), (180, 210, 220), (40, 35, 30), (180, 180, 170), "suv"),
     Skin("Viper", (160, 15, 15), (10, 10, 10), (80, 120, 140), (20, 20, 20), (220, 100, 20), "sedan"),
