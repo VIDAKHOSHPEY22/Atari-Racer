@@ -11,7 +11,7 @@ on:
       - '**.py'
 
 jobs:
-  syntax-check:
+    syntax-check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: '3.13'
       - name: Check syntax
-        run: python -m py_compile atari.py
+        run: python -m compileall -q .
 
   tests:
     runs-on: ubuntu-latest
