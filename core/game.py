@@ -108,18 +108,15 @@ class Game:
         self._overlay_btn_w = btn_w
 
     def _layout_overlay_buttons(self, by, include_quit=False):
-        """Place overlay buttons inside their panel with consistent spacing."""
         cx = WIDTH // 2
 
         if include_quit:
-            # Game-over: three clearly separated, vertically stacked buttons.
             bw, bh = 190, 42
             bx = cx - bw // 2
             self.btn_restart.rect = pg.Rect(bx, by + 226, bw, bh)
             self.btn_menu.rect = pg.Rect(bx, by + 276, bw, bh)
             self.btn_quit.rect = pg.Rect(bx, by + 326, bw, bh)
         else:
-            # Pause: two side-by-side buttons, centered in the panel.
             bw, bh, gap = 158, 46, 14
             self.btn_restart.rect = pg.Rect(cx - gap // 2 - bw, by + 112, bw, bh)
             self.btn_menu.rect = pg.Rect(cx + gap // 2, by + 112, bw, bh)
@@ -361,7 +358,6 @@ class Game:
             self.invincibility_timer = 2.0
 
     def _on_obstacle_pass(self, obstacle):
-        """Reward clean overtakes and build a short combo chain."""
         self.combo += 1
         self.combo_timer = 2.4
         if self.combo >= 25:
@@ -409,6 +405,8 @@ class Game:
         if self.score > self.high_score:
             self.high_score = self.score
             self.achievements.set_stat("high_score", self.high_score)
+        if self.clean_run and self.time_survived >= CLEAN_RUN_MIN_TIME:
+            self.achievements.record("clean_runs")
         save_progress(self.wallet, self.upgrades)
         save_high_score(self.high_score)
         self.achievements.save()
@@ -608,7 +606,6 @@ class Game:
         sys.exit()
 
     def _screen_to_game(self, pos):
-        """Convert window coordinates to the fixed 800x600 game canvas."""
         sw, sh = self.screen.get_size()
         scale = min(sw / WIDTH, sh / HEIGHT)
         draw_w, draw_h = WIDTH * scale, HEIGHT * scale
@@ -652,7 +649,6 @@ class Game:
     def _draw(self):
         self.states[self.current_state].draw(self, self.logical_screen)
 
-        # Scale the logical game canvas to the resizable window without distorting it.
         sw, sh = self.screen.get_size()
         scale = min(sw / WIDTH, sh / HEIGHT)
         target_size = (max(1, int(WIDTH * scale)), max(1, int(HEIGHT * scale)))
