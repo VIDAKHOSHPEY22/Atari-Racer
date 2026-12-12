@@ -123,16 +123,9 @@ class PausedState(GameState):
                     game.change_state("playing")
             else:
                 if game.btn_pause_yes.clicked(event.pos):
-                    from utils.persistence import save_progress, save_high_score
-                    game.wallet += game.run_coins
-                    save_progress(game.wallet, game.upgrades)
-                    save_high_score(game.high_score)
-                    if self.confirm_action == "restart":
-                        game.reset_game()
-                        game.change_state("playing")
-                    else:
-                        game.reset_game()
-                        game.change_state("menu")
+                    game.bank_run()
+                    game.reset_game()
+                    game.change_state("playing" if self.confirm_action == "restart" else "menu")
                     self.confirm_pending = False
                 elif game.btn_pause_no.clicked(event.pos):
                     self.confirm_pending = False
