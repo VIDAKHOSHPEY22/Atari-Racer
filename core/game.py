@@ -403,6 +403,16 @@ class Game:
             self.set_feedback("FREE BOOST!", 0.8)
             self.sound.play("boost")
 
+    def bank_run(self):
+        self.wallet += self.run_coins
+        self.run_coins = 0
+        if self.score > self.high_score:
+            self.high_score = self.score
+            self.achievements.set_stat("high_score", self.high_score)
+        save_progress(self.wallet, self.upgrades)
+        save_high_score(self.high_score)
+        self.achievements.save()
+
     def _trigger_gameover(self):
         self.change_state("gameover")
 
@@ -618,12 +628,12 @@ class Game:
                 continue
             if event.type == pg.QUIT:
                 self.running = False
-                if self.current_state == "playing":
-                    self.wallet += self.run_coins
-                    self.run_coins = 0
-                save_progress(self.wallet, self.upgrades)
-                save_high_score(self.high_score)
-                self.achievements.save()
+                if self.current_state in ("playing", "paused"):
+                    self.bank_run()
+                else:
+                    save_progress(self.wallet, self.upgrades)
+                    save_high_score(self.high_score)
+                    self.achievements.save()
                 return
             if event.type in (pg.MOUSEBUTTONDOWN, pg.MOUSEBUTTONUP, pg.MOUSEMOTION):
                 event_data = event.dict.copy()
