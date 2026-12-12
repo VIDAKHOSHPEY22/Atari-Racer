@@ -11,6 +11,10 @@ class MenuRenderer:
         self.fonts = fonts
         self.selected_skin = 0
         self._init_buttons()
+        self.prev_skin = 0
+        self.slide_dir = 1
+        self.slide_start = -200
+        self.dot_from = 0.0
 
     def _init_buttons(self):
         btn_w = min(200, max(160, WIDTH // 5))
@@ -31,6 +35,20 @@ class MenuRenderer:
 
     def _draw_divider(self, screen, y):
         pg.draw.line(screen, (80, 80, 100), (WIDTH // 2 - 260, y), (WIDTH // 2 + 260, y), 1)
+
+    def _slide_progress(self):
+        t = min(1.0, (pg.time.get_ticks() - self.slide_start) / 200)
+        return 1 - (1 - t) ** 3
+
+    def _dot_index(self):
+        return self.dot_from + (self.selected_skin - self.dot_from) * self._slide_progress()
+
+    def _change_skin(self, step):
+        self.dot_from = self._dot_index()
+        self.prev_skin = self.selected_skin
+        self.selected_skin = (self.selected_skin + step) % len(CAR_SKINS)
+        self.slide_dir = step
+        self.slide_start = pg.time.get_ticks()
 
     def draw_menu(self, screen, high_score, wallet):
         f_main, f_small, f_tiny = self.fonts
@@ -62,7 +80,16 @@ class MenuRenderer:
         pbg.fill((25, 25, 35, 220))
         pg.draw.rect(pbg, (255, 255, 255, 40), (0, 0, 110, 120), 1, border_radius=8)
         screen.blit(pbg, (px - 31, py - 10))
-        draw_car(screen, px, py, 48, 88, skin, player=True)
+
+        progress = self._slide_progress()
+        old_clip = screen.get_clip()
+        screen.set_clip(pg.Rect(px - 31, py - 10, 110, 120))
+        new_x = px + round((1 - progress) * 110 * self.slide_dir)
+        draw_car(screen, new_x, py, 48, 88, skin, player=True)
+        if progress < 1:
+            old_x = new_x - 110 * self.slide_dir
+            draw_car(screen, old_x, py, 48, 88, CAR_SKINS[self.prev_skin], player=True)
+        screen.set_clip(old_clip)
 
         name_surf = f_small.render(skin.name, True, WHITE)
         screen.blit(name_surf, (cx - name_surf.get_width() // 2, 300))
@@ -77,10 +104,10 @@ class MenuRenderer:
             draw_arrow(screen, rect.centerx, rect.centery, 18, WHITE, direction)
 
         skin_dots_y = 368
-        for i, _ in enumerate(CAR_SKINS):
-            dot_x = cx - (len(CAR_SKINS) * 14) // 2 + i * 14 + 7
-            col = WHITE if i == self.selected_skin else (90, 90, 90)
-            pg.draw.circle(screen, col, (dot_x, skin_dots_y), 5)
+        first_dot_x = cx - (len(CAR_SKINS) * 14) // 2 + 7
+        for i in range(len(CAR_SKINS)):
+            pg.draw.circle(screen, (90, 90, 90), (first_dot_x + i * 14, skin_dots_y), 5)
+        pg.draw.circle(screen, WHITE, (round(first_dot_x + self._dot_index() * 14), skin_dots_y), 5)
 
         self._draw_divider(screen, 390)
         hs_text = f_small.render(f"BEST  {high_score}", True, YELLOW)
@@ -157,11 +184,10 @@ class MenuRenderer:
 
     def handle_menu_click(self, pos):
         if self._arrow_left_rect.collidepoint(pos):
-            self.selected_skin = (self.selected_skin - 1) % len(CAR_SKINS)
+            self._change_skin(-1)
             return "skin_changed"
-
         if self._arrow_right_rect.collidepoint(pos):
-            self.selected_skin = (self.selected_skin + 1) % len(CAR_SKINS)
+            self._change_skin(1)
             return "skin_changed"
         if self.btn_play.clicked(pos):
             return "play"
