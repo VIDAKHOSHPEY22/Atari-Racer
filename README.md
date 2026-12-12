@@ -180,7 +180,7 @@ The game includes 16 unlockable achievements:
 | Getting Serious | Reach level 5 |
 | Elite | Reach level 10 |
 | Unlucky | Get eliminated at level 1 |
-| Untouchable | Complete a run without being hit |
+| Untouchable | Survive 60 seconds without being hit, then restart, return to the menu, or close the window |
 | Big Spender | Spend 500 coins in the garage |
 
 ---
