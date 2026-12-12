@@ -40,7 +40,7 @@ class Player:
         self.slide_timer = 1.0
         self.hazard_lockout = 1.0
 
-        def update(self, dt, keys, rain_grip_penalty=0.0):
+    def update(self, dt, keys, rain_grip_penalty=0.0):
         self.boost_timer = max(0, self.boost_timer - dt)
         if self.boost_timer <= 0:
             self.boost_multiplier = 1.0
@@ -89,7 +89,6 @@ class Player:
             glow = pg.Surface((self.WIDTH + 24, self.HEIGHT + 28), pg.SRCALPHA)
             pg.draw.ellipse(glow, (*self.skin.accent, int(70 * pulse)), glow.get_rect())
             surface.blit(glow, (int(self.x) - 12, int(self.y) - 12))
-            # Animated nitro flames trail behind the car.
             flame_h = random.randint(13, 25)
             flame_w = random.randint(9, 17)
             flame_x = cx + random.randint(-7, 7)
