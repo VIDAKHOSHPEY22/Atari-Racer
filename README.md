@@ -57,6 +57,7 @@ python atari.py
 | Garage Upgrades | Buy permanent top-speed and starting-life upgrades with earned coins |
 | Collision Feedback | Impacts trigger screen shake, sparks, particles, a red impact flash, and brief slow motion |
 | Nitro Visuals | Boost activates animated exhaust flames and a glow around the player car |
+| Smooth Menus | Car selection slides between skins and screens fade during transitions |
 | Procedural Audio | Game sounds are generated at runtime for coins, boost, level-ups, hits, explosions, and power-ups |
 | Achievements | Unlock 16 achievements for scores, survival, coins, boosts, levels, and clean runs |
 | Persistent Progress | High score, wallet, upgrades, statistics, and unlocked achievements are saved locally |
