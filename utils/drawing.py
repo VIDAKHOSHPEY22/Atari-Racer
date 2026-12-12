@@ -12,7 +12,7 @@ def draw_arrow(surface, cx, cy, size, color, direction):
     if direction == "left":
         pts = [(cx + h, cy - h), (cx + h, cy + h), (cx - h, cy)]
     else:
-        pts = [(cx - h, cy - h), (cx - h, cy + h), (cx, cy)]
+        pts = [(cx - h, cy - h), (cx - h, cy + h), (cx + h, cy)]
     pg.draw.polygon(surface, color, pts)
 
 def draw_car(surface, x, y, w, h, skin, player=False):
