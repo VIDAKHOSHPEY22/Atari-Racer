@@ -44,7 +44,7 @@ python atari.py
 
 | Feature | Description |
 |---|---|
-| Six Car Skins | Choose between Stealth, Rally, Retro, Viper, Arctic, and Phantom |
+| Five Car Skins | Choose between Rally, Retro, Viper, Arctic, and Phantom |
 | Resizable Window | Resize the window while preserving the 4:3 gameplay aspect ratio |
 | Five Obstacle Types | Avoid traffic cars, barriers, oil slicks, cones, and speed bumps |
 | Nitro Boost | Spend 50 score points to activate a 1.5-second speed boost |
