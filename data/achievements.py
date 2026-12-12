@@ -86,7 +86,7 @@ ACHIEVEMENTS = [
     {
         "id": "untouchable",
         "name": "Untouchable",
-        "desc": "Complete a run without getting hit",
+        "desc": "Survive 60 seconds unhit, then end the run",
         "check": lambda s: s.get("clean_runs", 0) >= 1,
     },
     {
