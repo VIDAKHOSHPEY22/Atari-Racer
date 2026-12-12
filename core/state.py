@@ -124,8 +124,12 @@ class PausedState(GameState):
             else:
                 if game.btn_pause_yes.clicked(event.pos):
                     game.bank_run()
-                    game.reset_game()
-                    game.change_state("playing" if self.confirm_action == "restart" else "menu")
+                    if self.confirm_action == "restart":
+                        game.reset_game()
+                        game.change_state("playing")
+                    else:
+                        game.player = None
+                        game.change_state("menu")
                     self.confirm_pending = False
                 elif game.btn_pause_no.clicked(event.pos):
                     self.confirm_pending = False
@@ -140,14 +144,11 @@ class GameOverState(GameState):
             game.high_score = game.score
             game.achievements.set_stat("high_score", game.high_score)
             save_high_score(game.high_score)
-        if game.clean_run:
-            game.achievements.record("clean_runs")
         game.achievements.save()
 
     def exit(self, game): pass
 
     def update(self, game, dt):
-        # Let the final crash impact and particles finish animating on the game-over screen.
         game._last_dt = dt
         game.shake_timer = max(0.0, game.shake_timer - dt)
         game.hit_flash_timer = max(0.0, game.hit_flash_timer - dt)
@@ -165,7 +166,7 @@ class GameOverState(GameState):
                 game.reset_game()
                 game.change_state("playing")
             elif game.btn_menu.clicked(event.pos):
-                game.reset_game()
+                game.player = None
                 game.change_state("menu")
             elif game.btn_quit.clicked(event.pos):
                 pg.quit()
