@@ -27,6 +27,8 @@ class Game:
         pg.display.set_caption("ATARI RACER")
         self.clock = pg.time.Clock()
         self.running = True
+        self.fade_surf = None
+        self.fade_time = 0.0
 
         self.sound = SoundManager()
         self.fonts = self._get_fonts()
@@ -122,6 +124,8 @@ class Game:
             self.btn_menu.rect = pg.Rect(cx + gap // 2, by + 112, bw, bh)
 
     def change_state(self, new_state):
+        self.fade_surf = self.logical_screen.copy()
+        self.fade_time = 0.2
         self.states[self.current_state].exit(self)
         self.current_state = new_state
         self.states[new_state].enter(self)
@@ -644,10 +648,15 @@ class Game:
             self.states[self.current_state].handle_event(self, event)
 
     def _update(self, dt):
+        self.fade_time = max(0.0, self.fade_time - dt)
         self.states[self.current_state].update(self, dt)
 
     def _draw(self):
         self.states[self.current_state].draw(self, self.logical_screen)
+
+        if self.fade_time > 0:
+            self.fade_surf.set_alpha(int(255 * self.fade_time / 0.2))
+            self.logical_screen.blit(self.fade_surf, (0, 0))
 
         sw, sh = self.screen.get_size()
         scale = min(sw / WIDTH, sh / HEIGHT)
