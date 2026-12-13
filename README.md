@@ -8,9 +8,9 @@
 
 <h1 align="center">ATARI RACER</h1>
 
-<h3 align="center">A 2D endless arcade racing game built with Python and Pygame CE</h3>
-
 <p align="center">
+  <b>A 2D endless arcade racing game built with Python and Pygame CE</b>
+  <br />
   Dodge traffic, collect coins, upgrade your car, and survive as the road gets faster.
 </p>
 
@@ -23,6 +23,48 @@ ATARI RACER is a modular 2D endless racing game made with Python and Pygame CE. 
 The game includes a garage with permanent upgrades, a survival-based scoring multiplier, combo rewards for clean passes, unlockable achievements, procedural sound effects, and persistent high scores and progress.
 
 The game uses an 800 × 600 logical canvas. Its resizable window scales the original 4:3 game view proportionally, without stretching the gameplay.
+
+---
+
+## Gameplay Preview
+
+<p align="center">
+  <img src="screenshots/new/car.gif" width="90%" alt="ATARI RACER gameplay preview">
+</p>
+
+---
+
+## Screenshots
+
+### Gameplay
+
+<p align="center">
+  <img src="screenshots/new/speed-full.png" width="90%" alt="ATARI RACER gameplay">
+</p>
+
+### Menu
+
+<p align="center">
+  <img src="screenshots/new/menu.png" width="90%" alt="ATARI RACER main menu">
+</p>
+
+### Speed In Game
+
+<p align="center">
+  <img src="screenshots/new/game.png" width="90%" alt="ATARI RACER speed effect">
+</p>
+
+### Game Over
+
+<p align="center">
+  <img src="screenshots/new/end.png" width="90%" alt="ATARI RACER game over screen">
+</p>
+
+### Speed Effect
+
+<p align="center">
+  <img src="screenshots/new/speed.png" width="90%" alt="ATARI RACER speed effect">
+</p>
 
 ---
 
@@ -183,49 +225,6 @@ The game includes 16 unlockable achievements:
 | Unlucky | Get eliminated at level 1 |
 | Untouchable | Survive 60 seconds without being hit, then restart, return to the menu, or close the window |
 | Big Spender | Spend 500 coins in the garage |
-
----
-
-## Gameplay Preview
-
-<p align="center">
-  <img src="screenshots/new/car.gif" width="90%" alt="ATARI RACER gameplay preview">
-</p>
-
----
-
-## Screenshots
-
-### Gameplay
-
-<p align="center">
-  <img src="screenshots/new/speed-full.png" width="90%" alt="ATARI RACER gameplay">
-</p>
-
-### Menu
-
-<p align="center">
-  <img src="screenshots/new/menu.png" width="90%" alt="ATARI RACER main menu">
-</p>
-
-### Speed In Game
-
-<p align="center">
-  <img src="screenshots/new/game.png" width="90%" alt="ATARI RACER speed effect">
-</p>
-
-### Game Over
-
-<p align="center">
-  <img src="screenshots/new/end.png" width="90%" alt="ATARI RACER game over screen">
-</p>
-
-
-### Speed Effect
-
-<p align="center">
-  <img src="screenshots/new/speed.png" width="90%" alt="ATARI RACER speed effect">
-</p>
 
 ---
 
