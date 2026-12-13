@@ -214,6 +214,13 @@ The game includes 16 unlockable achievements:
   <img src="screenshots/new/end.png" width="90%" alt="ATARI RACER game over screen">
 </p>
 
+### Speed In Game
+
+<p align="center">
+  <img src="screenshots/new/speed-full.png" width="90%" alt="ATARI RACER speed effect">
+</p>
+
+
 ### Speed Effect
 
 <p align="center">
