@@ -39,7 +39,6 @@ Nothing!
 
 ## Contact
 
-- Email: vidatwin18@gmail.com
 - GitHub: @TheM1ddleM1n or @VIDAKHOSHPEY22
 
 ## Contributors
