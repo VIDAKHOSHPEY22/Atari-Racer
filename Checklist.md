@@ -35,14 +35,14 @@ Nothing!
 ## Known Limitations
 
 - Garage and Game Over screens are mouse-only
-- Window size is fixed at 800x600 and does not support live resizing
+- Pygame window size is fixed at 800x600 and does not support live resizing
 
 ## Contact
 
 - GitHub: @TheM1ddleM1n or @VIDAKHOSHPEY22
 
-## Contributors
+## Main Contributors
 
-- **TheM1ddleM1n** — Original base game, bug fixes, performance improvements
-- **VIDAKHOSHPEY22** — Sound system, particle effects, boost mechanic
-- **Esmaili963** — Refactoring into separate folders
+- **TheM1ddleM1n**: Original base game, bug fixes, performance improvements
+- **VIDAKHOSHPEY22**: Sound system, particle effects, boost mechanic
+- **Esmaili963**: Refactoring into separate folders
