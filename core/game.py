@@ -289,32 +289,23 @@ class Game:
     def _spawn_obstacle(self):
         spd_lo, spd_hi = self._get_obs_speed()
         spd = random.uniform(spd_lo, spd_hi)
-        occ = {c.lane for c in self.obs_cars}
-        occupied_x = set()
-        for obj in self.obs_misc:
-            occupied_x.add(int(obj.x))
-        for c in self.obs_cars:
-            occupied_x.add(int(c.x))
-        available = [i for i in range(4) if i not in occ]
-        if not available:
-            available = list(range(4))
+        occupied = {o.lane for o in self.obs_cars + self.obs_misc if o.y < 150}
+        available = [i for i in range(4) if i not in occupied]
+        if len(available) < 2:
+            return
         lane = random.choice(available)
         lc = LANE_CENTERS[lane]
-        barrier_x = lc - Barrier.WIDTH // 2
-        oil_x = lc - OilSlick.WIDTH // 2
         roll = random.random()
         if roll < 0.48:
             self.obs_cars.append(ObstacleCar(lane, spd))
         elif roll < 0.65:
-            if int(barrier_x) not in occupied_x:
-                self.obs_misc.append(Barrier(barrier_x, spd))
+            self.obs_misc.append(Barrier(lc - Barrier.WIDTH // 2, spd, lane))
         elif roll < 0.79:
-            if int(oil_x) not in occupied_x:
-                self.obs_misc.append(OilSlick(oil_x, spd * 0.8))
+            self.obs_misc.append(OilSlick(lc - OilSlick.WIDTH // 2, spd * 0.8, lane))
         elif roll < 0.90:
-            self.obs_misc.append(Cone(lc - Cone.WIDTH // 2, spd * 1.08))
+            self.obs_misc.append(Cone(lc - Cone.WIDTH // 2, spd * 1.08, lane))
         else:
-            self.obs_misc.append(SpeedBump(lc - SpeedBump.WIDTH // 2, spd * 0.92))
+            self.obs_misc.append(SpeedBump(lc - SpeedBump.WIDTH // 2, spd * 0.92, lane))
 
     def _spawn_coins(self):
         existing = set()
