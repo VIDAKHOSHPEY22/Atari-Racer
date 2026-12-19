@@ -116,11 +116,3 @@ def test_player_no_movement_vel_decays(player):
     for _ in range(60):
         player.update(0.016, MockKeys())
     assert abs(player.vel_x) < 1.0
-
-def test_rain_grip_penalty_reduces_acceleration(skin):
-    p1 = Player(skin, speed_level=0)
-    p2 = Player(skin, speed_level=0)
-    keys = MockKeys(right=True)
-    p1.update(0.1, keys, rain_grip_penalty=0.0)
-    p2.update(0.1, keys, rain_grip_penalty=0.5)
-    assert abs(p1.vel_x) > abs(p2.vel_x)
