@@ -140,7 +140,8 @@ class GameOverState(GameState):
         from utils.persistence import save_progress, save_high_score
         game.wallet += game.run_coins
         save_progress(game.wallet, game.upgrades)
-        if game.score > game.high_score:
+        game.new_best = game.score > game.high_score
+        if game.new_best:
             game.high_score = game.score
             game.achievements.set_stat("high_score", game.high_score)
             save_high_score(game.high_score)
