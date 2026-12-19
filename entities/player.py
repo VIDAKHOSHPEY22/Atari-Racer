@@ -40,7 +40,7 @@ class Player:
         self.slide_timer = 1.0
         self.hazard_lockout = 1.0
 
-    def update(self, dt, keys, rain_grip_penalty=0.0):
+    def update(self, dt, keys):
         self.boost_timer = max(0, self.boost_timer - dt)
         if self.boost_timer <= 0:
             self.boost_multiplier = 1.0
@@ -55,9 +55,8 @@ class Player:
             if self.slide_timer <= 0:
                 self.slide_vel = 0.0
         else:
-            grip = 1.0 - rain_grip_penalty
-            accel = 1200 * grip
-            decel = 800 * grip
+            accel = 1200
+            decel = 800
 
             if keys[pg.K_LEFT]:
                 self.vel_x = max(self.vel_x - accel * dt, -self.SPEED)
