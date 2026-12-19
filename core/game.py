@@ -83,6 +83,7 @@ class Game:
         self.shake_strength = 0.0
         self.crash_slow_timer = 0.0
         self.near_misses = 0
+        self.new_best = False
 
         self.toast_ach = None
         self.toast_timer = 0.0
@@ -167,6 +168,7 @@ class Game:
         self.shake_strength = 0.0
         self.crash_slow_timer = 0.0
         self.near_misses = 0
+        self.new_best = False
 
         self.achievements.record("runs_played")
 
@@ -555,7 +557,7 @@ class Game:
                 text_surface.get_rect(center=(cx, by + dy))
             )
 
-        if self.score >= self.high_score:
+        if self.new_best:
             high_score_surface = f_small.render(
                 "NEW HIGH SCORE!", True, YELLOW
             )
