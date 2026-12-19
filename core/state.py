@@ -60,6 +60,7 @@ class GarageState(GameState):
                 game.achievements.record("coins_spent", spent)
                 from utils.persistence import save_progress
                 save_progress(game.wallet, game.upgrades)
+                game.achievements.save()
 
 
 class PlayingState(GameState):
