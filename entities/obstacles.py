@@ -54,10 +54,11 @@ class Barrier:
     WIDTH, HEIGHT = 60, 20
     _surf = None
 
-    def __init__(self, x, speed):
+    def __init__(self, x, speed, lane=None):
         self.x = x
         self.y = float(-self.HEIGHT)
         self.speed = speed
+        self.lane = lane
         if Barrier._surf is None:
             Barrier._surf = self._build_surf()
 
@@ -85,10 +86,11 @@ class OilSlick:
     _surf_outer = None
     _surf_inner = None
 
-    def __init__(self, x, speed):
+    def __init__(self, x, speed, lane=None):
         self.x = x
         self.y = float(-self.HEIGHT)
         self.speed = speed
+        self.lane = lane
         self.angle = 0.0
         if OilSlick._surf_outer is None:
             OilSlick._surf_outer = pg.Surface((self.WIDTH, self.HEIGHT), pg.SRCALPHA)
@@ -128,10 +130,11 @@ class Cone:
     WIDTH, HEIGHT = 24, 34
     _surf = None
 
-    def __init__(self, x, speed):
+    def __init__(self, x, speed, lane=None):
         self.x = float(x)
         self.y = float(-self.HEIGHT - 4)
         self.speed = speed
+        self.lane = lane
         if Cone._surf is None:
             s = pg.Surface((self.WIDTH + 8, self.HEIGHT + 8), pg.SRCALPHA)
             pg.draw.polygon(s, (245, 105, 25), [(16, 2), (27, 37), (5, 37)])
@@ -154,10 +157,11 @@ class SpeedBump:
     WIDTH, HEIGHT = 68, 18
     _surf = None
 
-    def __init__(self, x, speed):
+    def __init__(self, x, speed, lane=None):
         self.x = float(x)
         self.y = float(-self.HEIGHT - 4)
         self.speed = speed
+        self.lane = lane
         self.phase = random.random() * math.tau
         if SpeedBump._surf is None:
             s = pg.Surface((self.WIDTH, self.HEIGHT + 8), pg.SRCALPHA)
