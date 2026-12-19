@@ -75,14 +75,12 @@ class Game:
         self.time_survived = 0.0
         self.multiplier = 1.0
         self.clean_run = True
-        self.coins_spent = 0
         self.combo = 0
         self.combo_timer = 0.0
         self.combo_multiplier = 1.0
         self.shake_timer = 0.0
         self.shake_strength = 0.0
         self.crash_slow_timer = 0.0
-        self.near_misses = 0
         self.new_best = False
 
         self.toast_ach = None
@@ -167,7 +165,6 @@ class Game:
         self.shake_timer = 0.0
         self.shake_strength = 0.0
         self.crash_slow_timer = 0.0
-        self.near_misses = 0
         self.new_best = False
 
         self.achievements.record("runs_played")
