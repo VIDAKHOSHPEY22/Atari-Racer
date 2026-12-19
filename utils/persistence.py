@@ -1,5 +1,6 @@
 import os
 from utils.helpers import clamp
+from data.upgrades import UPGRADE_SPEED_MAX_LEVEL, UPGRADE_LIFE_MAX_LEVEL
 
 def load_high_score():
     try:
@@ -24,8 +25,8 @@ def load_progress():
             parts = f.read().strip().split(",")
         if len(parts) >= 3:
             wallet = max(0, int(parts[0]))
-            speed_level = clamp(int(parts[1]), 0, 5)
-            life_level = clamp(int(parts[2]), 0, 2)
+            speed_level = clamp(int(parts[1]), 0, UPGRADE_SPEED_MAX_LEVEL)
+            life_level = clamp(int(parts[2]), 0, UPGRADE_LIFE_MAX_LEVEL)
     except (FileNotFoundError, ValueError, OSError):
         pass
     return wallet, {"speed": speed_level, "life": life_level}
