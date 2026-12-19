@@ -19,7 +19,7 @@
 
 ATARI RACER is a modular 2D endless racing game made with Python and Pygame CE. Choose from five cars, steer through traffic, avoid road hazards, collect coins, and use nitro to extend your run.
 
-The game includes a garage with permanent upgrades, a survival-based scoring multiplier, combo rewards for clean passes, unlockable achievements, procedural sound effects, and persistent high scores and progress.
+The game includes a garage with permanent upgrades, a survival-based scoring multiplier, combo rewards for clean passes, unlockable achievements, sound effects, and persistent high scores and progress.
 
 The game uses an 800 × 600 logical canvas. Its resizable window scales the original 4:3 game view proportionally, without stretching the gameplay.
 
