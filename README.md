@@ -65,7 +65,7 @@ The game uses an 800 × 600 logical canvas. Its resizable window scales the orig
   <img src="screenshots/new/speed.png" width="90%" alt="ATARI RACER speed effect">
 </p>
 
-### Coming soon...
+### New Garage UI
 
 <img width="1440" height="1061" alt="image" src="https://github.com/user-attachments/assets/1ad919c7-88ef-47e2-a9d2-c4cddef7b72f" />
 
