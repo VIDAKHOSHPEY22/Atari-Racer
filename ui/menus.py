@@ -1,11 +1,18 @@
 import pygame as pg
 from core.settings import *
 from data.skins import CAR_SKINS
+from data.upgrades import (
+    UPGRADE_SPEED_MAX_LEVEL, UPGRADE_SPEED_STEP, UPGRADE_LIFE_MAX_LEVEL,
+    upgrade_speed_cost, upgrade_life_cost,
+)
 from ui.button import Button
 from utils.drawing import draw_car, draw_arrow
 
 class MenuRenderer:
     BG_COLOR = (30, 32, 36)
+    CARD_W = 480
+    CARD_H = 140
+    CARD_Y = (140, 300)
 
     def __init__(self, fonts):
         self.fonts = fonts
@@ -22,10 +29,10 @@ class MenuRenderer:
 
         self.btn_play = Button(cx - 110, 470, 220, 48, "START RACE")
         self.btn_garage = Button(cx - 70, 526, 140, 38, "GARAGE", (60, 60, 110))
-        self.btn_garage_back = Button(cx - btn_w // 2, 530, btn_w, 44, "BACK")
+        self.btn_garage_back = Button(cx - btn_w // 2, 490, btn_w, 44, "BACK")
 
-        self.btn_upgrade_speed = Button(cx - 180, 230, 360, 48, "")
-        self.btn_upgrade_life = Button(cx - 180, 310, 360, 48, "")
+        self.btn_upgrade_speed = Button(cx - 220, self.CARD_Y[0] + 76, 440, 48, "")
+        self.btn_upgrade_life = Button(cx - 220, self.CARD_Y[1] + 76, 440, 48, "")
 
         self._arrow_left_rect = pg.Rect(cx - 150, 330, 44, 44)
         self._arrow_right_rect = pg.Rect(cx + 106, 330, 44, 44)
@@ -121,6 +128,35 @@ class MenuRenderer:
         hint = f_tiny.render("ARROWS to steer   SPACE boost   P pause", True, GRAY)
         screen.blit(hint, (cx - hint.get_width() // 2, 578))
 
+    def _draw_upgrade_card(self, screen, y, label, label_color, detail, level, max_level, button, cost, wallet):
+        f_main, f_small, f_tiny = self.fonts
+        cx = WIDTH // 2
+        x = cx - self.CARD_W // 2
+
+        card = pg.Surface((self.CARD_W, self.CARD_H), pg.SRCALPHA)
+        card.fill((0, 0, 0, 190))
+        pg.draw.rect(card, (255, 255, 255, 40), (0, 0, self.CARD_W, self.CARD_H), 2, border_radius=12)
+        screen.blit(card, (x, y))
+
+        lbl = f_small.render(label, True, label_color)
+        screen.blit(lbl, (x + 20, y + 14))
+
+        for i in range(max_level):
+            px = x + self.CARD_W - 20 - 7 - (max_level - 1 - i) * 20
+            pg.draw.circle(screen, label_color if i < level else (70, 70, 80), (px, y + 24), 7)
+            pg.draw.circle(screen, WHITE, (px, y + 24), 7, 1)
+
+        info = f_tiny.render(detail, True, GRAY)
+        screen.blit(info, (x + 20, y + 44))
+
+        if level >= max_level:
+            button.text = "MAXED OUT"
+            button.enabled = False
+        else:
+            button.text = f"UPGRADE   {cost} coins"
+            button.enabled = wallet >= cost
+        button.draw(screen, f_small)
+
     def draw_garage(self, screen, wallet, upgrades):
         f_main, f_small, f_tiny = self.fonts
         cx = WIDTH // 2
@@ -128,57 +164,31 @@ class MenuRenderer:
         self._draw_bg(screen)
 
         title = f_main.render("GARAGE", True, YELLOW)
-        screen.blit(title, (cx - title.get_width() // 2, 35))
+        screen.blit(title, (cx - title.get_width() // 2, 25))
 
-        self._draw_divider(screen, 85)
+        self._draw_divider(screen, 80)
 
         coin_surf = f_small.render(f"COINS  {wallet}", True, YELLOW)
-        screen.blit(coin_surf, (cx - coin_surf.get_width() // 2, 100))
-
-        bg = pg.Surface((480, 320), pg.SRCALPHA)
-        bg.fill((0, 0, 0, 190))
-        pg.draw.rect(bg, (255, 255, 255, 40), (0, 0, 480, 320), 2, border_radius=15)
-        screen.blit(bg, (cx - 240, 150))
-
-        self._draw_divider(screen, 175)
-
-        speed_lbl = f_small.render("TOP SPEED", True, CYAN)
-        screen.blit(speed_lbl, (cx - speed_lbl.get_width() // 2, 185))
+        screen.blit(coin_surf, (cx - coin_surf.get_width() // 2, 96))
 
         speed_level = upgrades["speed"]
-        from data.upgrades import UPGRADE_SPEED_MAX_LEVEL, upgrade_speed_cost
-        if speed_level >= UPGRADE_SPEED_MAX_LEVEL:
-            self.btn_upgrade_speed.text = "MAXED OUT"
-            self.btn_upgrade_speed.enabled = False
-        else:
-            cost = upgrade_speed_cost(speed_level)
-            self.btn_upgrade_speed.text = f"Lv {speed_level} → Lv {speed_level + 1}   {cost} coins"
-            self.btn_upgrade_speed.enabled = wallet >= cost
-        self.btn_upgrade_speed.draw(screen, f_small)
-
-        info1 = f_tiny.render("+4% top speed per level", True, GRAY)
-        screen.blit(info1, (cx - info1.get_width() // 2, 285))
-
-        self._draw_divider(screen, 310)
-
-        life_lbl = f_small.render("EXTRA LIFE", True, RED)
-        screen.blit(life_lbl, (cx - life_lbl.get_width() // 2, 322))
+        speed_pct = int(round(speed_level * UPGRADE_SPEED_STEP * 100))
+        speed_cost = upgrade_speed_cost(speed_level) if speed_level < UPGRADE_SPEED_MAX_LEVEL else 0
+        self._draw_upgrade_card(
+            screen, self.CARD_Y[0], "TOP SPEED", CYAN,
+            f"Current: +{speed_pct}%   (+4% per level)",
+            speed_level, UPGRADE_SPEED_MAX_LEVEL,
+            self.btn_upgrade_speed, speed_cost, wallet
+        )
 
         life_level = upgrades["life"]
-        from data.upgrades import UPGRADE_LIFE_MAX_LEVEL, upgrade_life_cost
-        if life_level >= UPGRADE_LIFE_MAX_LEVEL:
-            self.btn_upgrade_life.text = "MAXED OUT"
-            self.btn_upgrade_life.enabled = False
-        else:
-            cost = upgrade_life_cost(life_level)
-            self.btn_upgrade_life.text = f"Lv {life_level} → Lv {life_level + 1}   {cost} coins"
-            self.btn_upgrade_life.enabled = wallet >= cost
-        self.btn_upgrade_life.draw(screen, f_small)
-
-        info2 = f_tiny.render("+1 starting life per level", True, GRAY)
-        screen.blit(info2, (cx - info2.get_width() // 2, 400))
-
-        self._draw_divider(screen, 430)
+        life_cost = upgrade_life_cost(life_level) if life_level < UPGRADE_LIFE_MAX_LEVEL else 0
+        self._draw_upgrade_card(
+            screen, self.CARD_Y[1], "EXTRA LIFE", RED,
+            f"Current: +{life_level} life   (+1 per level)",
+            life_level, UPGRADE_LIFE_MAX_LEVEL,
+            self.btn_upgrade_life, life_cost, wallet
+        )
 
         self.btn_garage_back.draw(screen, f_small)
 
@@ -199,8 +209,6 @@ class MenuRenderer:
         if self.btn_garage_back.clicked(pos):
             return "back", wallet, upgrades
 
-        from data.upgrades import UPGRADE_SPEED_MAX_LEVEL, UPGRADE_LIFE_MAX_LEVEL
-        from data.upgrades import upgrade_speed_cost, upgrade_life_cost
         speed_level = upgrades["speed"]
         if speed_level < UPGRADE_SPEED_MAX_LEVEL and self.btn_upgrade_speed.clicked(pos):
             cost = upgrade_speed_cost(speed_level)
