@@ -27,6 +27,8 @@ jobs:
 
   tests:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -49,3 +51,72 @@ jobs:
         run: xvfb-run -a python -c "import core.game, core.state, core.settings, entities.player, entities.road, entities.coin, entities.obstacles, systems.hud, systems.sound, systems.achievements, systems.particle, ui.button, ui.menus, utils.drawing, utils.helpers, utils.persistence, data.skins, data.upgrades, data.achievements"
       - name: Run tests
         run: xvfb-run -a pytest -v
+      - name: Capture screenshots
+        env:
+          SDL_AUDIODRIVER: dummy
+        run: |
+          xvfb-run -a python - <<'PY'
+          import os
+          import random
+          import sys
+          import tempfile
+
+          ROOT = os.getcwd()
+          OUT = os.path.join(ROOT, "screenshots", "ci")
+          sys.path.insert(0, ROOT)
+          os.makedirs(OUT, exist_ok=True)
+          os.chdir(tempfile.mkdtemp())
+
+          import pygame as pg
+          pg.time.get_ticks = lambda: 0
+          from core.game import Game
+
+
+          def shot(game, name):
+              game.states[game.current_state].draw(game, game.logical_screen)
+              pg.image.save(game.logical_screen, os.path.join(OUT, name + ".png"))
+
+
+          random.seed(7)
+          game = Game()
+          shot(game, "menu")
+
+          game.wallet = 1000
+          game.change_state("garage")
+          shot(game, "garage")
+
+          game.change_state("menu")
+          game.change_state("playing")
+          game.invincibility_timer = 1e9
+          game.score = 240
+          for _ in range(480):
+              game.update_game(1 / 60)
+          shot(game, "gameplay")
+
+          game.change_state("paused")
+          shot(game, "paused")
+
+          game.change_state("playing")
+          game.invincibility_timer = 0.0
+          game.lives = 1
+          game._on_hit()
+          shot(game, "gameover")
+
+          pg.quit()
+          PY
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v5
+        with:
+          name: screenshots
+          path: screenshots/ci/*.png
+      - name: Commit updated screenshots
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add screenshots/ci/*.png
+          if ! git diff --cached --quiet; then
+            git commit -m "Update CI screenshots"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
