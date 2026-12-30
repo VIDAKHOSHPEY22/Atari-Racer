@@ -28,7 +28,7 @@ The game uses an 800 × 600 logical canvas. Its resizable window scales the orig
 ## Gameplay Preview
 
 <p align="center">
-  <img src="screenshots/new/car.gif" width="90%" alt="ATARI RACER gameplay preview">
+  <img src="screenshots/car.gif" width="90%" alt="ATARI RACER gameplay preview">
 </p>
 
 ---
@@ -311,7 +311,7 @@ Atari-Racer/
 ├── tests/
 ├── screenshots/
 │   ├── ci/
-│   └── new/
+│   └── car.gif
 ├── achievements.txt
 ├── highscore.txt
 ├── progress.txt
