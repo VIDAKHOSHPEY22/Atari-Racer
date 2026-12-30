@@ -35,40 +35,37 @@ The game uses an 800 × 600 logical canvas. Its resizable window scales the orig
 
 ## Screenshots
 
-### Gameplay
-
-<p align="center">
-  <img src="screenshots/new/speed-full.png" width="90%" alt="ATARI RACER gameplay">
-</p>
+These images are generated automatically by CI from the current code.
 
 ### Menu
 
 <p align="center">
-  <img src="screenshots/new/menu.png" width="90%" alt="ATARI RACER main menu">
+  <img src="screenshots/ci/menu.png" width="90%" alt="ATARI RACER main menu">
 </p>
 
-### Speed In Game
+### Garage
 
 <p align="center">
-  <img src="screenshots/new/game.png" width="90%" alt="ATARI RACER speed effect">
+  <img src="screenshots/ci/garage.png" width="90%" alt="ATARI RACER garage">
+</p>
+
+### Gameplay
+
+<p align="center">
+  <img src="screenshots/ci/gameplay.png" width="90%" alt="ATARI RACER gameplay">
+</p>
+
+### Paused
+
+<p align="center">
+  <img src="screenshots/ci/paused.png" width="90%" alt="ATARI RACER pause screen">
 </p>
 
 ### Game Over
 
 <p align="center">
-  <img src="screenshots/new/end.png" width="90%" alt="ATARI RACER game over screen">
+  <img src="screenshots/ci/gameover.png" width="90%" alt="ATARI RACER game over screen">
 </p>
-
-### Speed Effect
-
-<p align="center">
-  <img src="screenshots/new/speed.png" width="90%" alt="ATARI RACER speed effect">
-</p>
-
-### New Garage UI
-
-<img width="1440" height="1061" alt="image" src="https://github.com/user-attachments/assets/1ad919c7-88ef-47e2-a9d2-c4cddef7b72f" />
-
 
 ---
 
@@ -108,6 +105,7 @@ python atari.py
 | Achievements | Unlock 16 achievements for scores, survival, coins, boosts, levels, and clean runs |
 | Persistent Progress | High score, wallet, upgrades, statistics, and unlocked achievements are saved locally |
 | Game States | Separate menu, garage, playing, pause, and game-over states |
+| Automated Screenshots | CI captures the menu, garage, gameplay, pause, and game-over screens on every code change |
 
 ---
 
@@ -263,10 +261,27 @@ python -m pytest
 
 ---
 
+## Automated Screenshots
+
+On every push to `main` that touches `.py` files, `requirements.txt`, or `.github/workflows/CI.yml`, the CI workflow runs the game headlessly and captures the menu, garage, gameplay, pause, and game-over screens into `screenshots/ci/`.
+
+- Runs use a frozen animation clock but a random car, upgrade level, and wallet, so the screenshots change on every run.
+- If any image changes, the bot commits the updated files to `main` with the message `Update CI screenshots`.
+- On pull requests, the screenshots are not committed; download them from the `screenshots` artifact on the workflow run.
+- **Do not edit the files in `screenshots/ci/` by hand; they are overwritten by CI.**
+
+---
+
 ## Project Structure
 
 ```
 Atari-Racer/
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   ├── workflows/
+│   │   └── CI.yml
+│   ├── dependabot.yml
+│   └── pull_request_template.md
 ├── atari.py
 ├── core/
 │   ├── game.py
@@ -295,6 +310,8 @@ Atari-Racer/
 │   └── persistence.py
 ├── tests/
 ├── screenshots/
+│   ├── ci/
+│   └── new/
 ├── achievements.txt
 ├── highscore.txt
 ├── progress.txt
