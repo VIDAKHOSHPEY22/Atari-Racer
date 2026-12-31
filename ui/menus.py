@@ -1,3 +1,4 @@
+import math
 import pygame as pg
 from core.settings import *
 from data.skins import CAR_SKINS
@@ -13,29 +14,82 @@ class MenuRenderer:
     CARD_W = 480
     CARD_H = 140
     CARD_Y = (140, 300)
+    PANEL_Y = 70
+    PANEL_W = 580
+    PANEL_PAD = 18
+    GAP = 18
+    PREVIEW_W = 110
+    PREVIEW_H = 120
+    SLIDE_MS = 120
+    TEXT_CACHE_MAX = 160
 
     def __init__(self, fonts):
         self.fonts = fonts
         self.selected_skin = 0
-        self._init_buttons()
-        self.prev_skin = 0
-        self.slide_dir = 1
-        self.slide_start = -200
+        self._text_cache = {}
+        self._target = 0
+        self._from = 0.0
         self.dot_from = 0.0
+        self.slide_start = -1000
+        self._init_layout()
+        self._init_buttons()
+        self._init_surfaces()
+
+    def _init_layout(self):
+        f_main, f_small, f_tiny = self.fonts
+        heights = [
+            f_small.get_height(), 1, self.PREVIEW_H, f_small.get_height(), 10,
+            1, f_small.get_height(), 1, 48, 38, f_tiny.get_height(),
+        ]
+        self.panel_h = self.PANEL_PAD * 2 + sum(heights) + self.GAP * (len(heights) - 1)
+        y = self.PANEL_Y + self.PANEL_PAD
+        ys = []
+        for h in heights:
+            ys.append(y)
+            y += h + self.GAP
+        (self.label_y, self.div1_y, self.preview_y, self.name_y, dots_top,
+         self.div2_y, self.stats_y, self.div3_y, self.play_y, self.garage_y,
+         self.hint_y) = ys
+        self.dots_y = dots_top + 5
 
     def _init_buttons(self):
         btn_w = min(200, max(160, WIDTH // 5))
         cx = WIDTH // 2
 
-        self.btn_play = Button(cx - 110, 470, 220, 48, "START RACE")
-        self.btn_garage = Button(cx - 70, 526, 140, 38, "GARAGE", (60, 60, 110))
+        self.btn_play = Button(cx - 110, self.play_y, 220, 48, "START RACE")
+        self.btn_garage = Button(cx - 70, self.garage_y, 140, 38, "GARAGE", (60, 60, 110))
         self.btn_garage_back = Button(cx - btn_w // 2, 490, btn_w, 44, "BACK")
 
         self.btn_upgrade_speed = Button(cx - 220, self.CARD_Y[0] + 76, 440, 48, "")
         self.btn_upgrade_life = Button(cx - 220, self.CARD_Y[1] + 76, 440, 48, "")
 
-        self._arrow_left_rect = pg.Rect(cx - 150, 330, 44, 44)
-        self._arrow_right_rect = pg.Rect(cx + 106, 330, 44, 44)
+        arrow_y = self.preview_y + self.PREVIEW_H // 2 - 22
+        self._arrow_left_rect = pg.Rect(cx - 150, arrow_y, 44, 44)
+        self._arrow_right_rect = pg.Rect(cx + 106, arrow_y, 44, 44)
+
+    def _init_surfaces(self):
+        self._menu_panel = pg.Surface((self.PANEL_W, self.panel_h), pg.SRCALPHA)
+        self._menu_panel.fill((0, 0, 0, 190))
+        pg.draw.rect(self._menu_panel, (255, 255, 255, 40), self._menu_panel.get_rect(), 2, border_radius=15)
+
+        self._preview_bg = pg.Surface((self.PREVIEW_W, self.PREVIEW_H), pg.SRCALPHA)
+        self._preview_bg.fill((25, 25, 35, 220))
+        pg.draw.rect(self._preview_bg, (255, 255, 255, 40), self._preview_bg.get_rect(), 1, border_radius=8)
+
+        self._card = pg.Surface((self.CARD_W, self.CARD_H), pg.SRCALPHA)
+        self._card.fill((0, 0, 0, 190))
+        pg.draw.rect(self._card, (255, 255, 255, 40), self._card.get_rect(), 2, border_radius=12)
+
+        self._arrow_glow = pg.Surface(self._arrow_left_rect.inflate(8, 8).size, pg.SRCALPHA)
+        pg.draw.rect(self._arrow_glow, (0, 200, 0, 60), self._arrow_glow.get_rect(), border_radius=8)
+
+    def _text(self, font, text, color):
+        key = (id(font), text, color)
+        if key not in self._text_cache:
+            if len(self._text_cache) >= self.TEXT_CACHE_MAX:
+                self._text_cache.pop(next(iter(self._text_cache)))
+            self._text_cache[key] = font.render(text, True, color)
+        return self._text_cache[key]
 
     def _draw_bg(self, screen):
         screen.fill(self.BG_COLOR)
@@ -44,110 +98,116 @@ class MenuRenderer:
         pg.draw.line(screen, (80, 80, 100), (WIDTH // 2 - 260, y), (WIDTH // 2 + 260, y), 1)
 
     def _slide_progress(self):
-        t = min(1.0, (pg.time.get_ticks() - self.slide_start) / 200)
+        t = max(0.0, min(1.0, (pg.time.get_ticks() - self.slide_start) / self.SLIDE_MS))
         return 1 - (1 - t) ** 3
+
+    def _pos(self):
+        return self._from + (self._target - self._from) * self._slide_progress()
 
     def _dot_index(self):
         return self.dot_from + (self.selected_skin - self.dot_from) * self._slide_progress()
 
-    def _change_skin(self, step):
-        self.dot_from = self._dot_index()
-        self.prev_skin = self.selected_skin
-        self.selected_skin = (self.selected_skin + step) % len(CAR_SKINS)
-        self.slide_dir = step
+    def _sync(self):
+        count = len(CAR_SKINS)
+        if self.selected_skin != self._target % count:
+            self._target = self.selected_skin
+            self._from = float(self.selected_skin)
+            self.dot_from = float(self.selected_skin)
+            self.slide_start = -1000
+
+    def change_skin(self, step):
+        self._sync()
+        dot = self._dot_index()
+        pos = self._pos()
+        self.dot_from = dot
+        self._from = pos
+        self._target += step
+        self.selected_skin = self._target % len(CAR_SKINS)
         self.slide_start = pg.time.get_ticks()
 
     def draw_menu(self, screen, high_score, wallet):
         f_main, f_small, f_tiny = self.fonts
         cx = WIDTH // 2
+        count = len(CAR_SKINS)
 
+        self._sync()
         self._draw_bg(screen)
 
-        title = f_main.render("ATARI RACER", True, YELLOW)
+        title = self._text(f_main, "ATARI RACER", YELLOW)
         tx = cx - title.get_width() // 2
         for offset in range(3):
-            glow = f_main.render("ATARI RACER", True, (100, 70 + offset * 20, 0))
+            glow = self._text(f_main, "ATARI RACER", (100, 70 + offset * 20, 0))
             screen.blit(glow, (tx - offset, 18 - offset))
         screen.blit(title, (tx, 15))
 
-        bg = pg.Surface((580, 530), pg.SRCALPHA)
-        bg.fill((0, 0, 0, 190))
-        pg.draw.rect(bg, (255, 255, 255, 40), (0, 0, 580, 530), 2, border_radius=15)
-        screen.blit(bg, (cx - 290, 72))
+        screen.blit(self._menu_panel, (cx - self.PANEL_W // 2, self.PANEL_Y))
 
-        lbl = f_small.render("SELECT CAR", True, WHITE)
-        screen.blit(lbl, (cx - lbl.get_width() // 2, 86))
+        lbl = self._text(f_small, "SELECT CAR", WHITE)
+        screen.blit(lbl, (cx - lbl.get_width() // 2, self.label_y))
+        self._draw_divider(screen, self.div1_y)
 
-        self._draw_divider(screen, 115)
+        box_rect = pg.Rect(cx - self.PREVIEW_W // 2, self.preview_y, self.PREVIEW_W, self.PREVIEW_H)
+        screen.blit(self._preview_bg, box_rect.topleft)
 
-        skin = CAR_SKINS[self.selected_skin]
-        px, py = cx - 24, 190
-
-        pbg = pg.Surface((110, 120), pg.SRCALPHA)
-        pbg.fill((25, 25, 35, 220))
-        pg.draw.rect(pbg, (255, 255, 255, 40), (0, 0, 110, 120), 1, border_radius=8)
-        screen.blit(pbg, (px - 31, py - 10))
-
-        progress = self._slide_progress()
+        pos = self._pos()
+        base = math.floor(pos)
         old_clip = screen.get_clip()
-        screen.set_clip(pg.Rect(px - 31, py - 10, 110, 120))
-        new_x = px + round((1 - progress) * 110 * self.slide_dir)
-        draw_car(screen, new_x, py, 48, 88, skin, player=True)
-        if progress < 1:
-            old_x = new_x - 110 * self.slide_dir
-            draw_car(screen, old_x, py, 48, 88, CAR_SKINS[self.prev_skin], player=True)
+        screen.set_clip(box_rect)
+        car_y = self.preview_y + (self.PREVIEW_H - 88) // 2
+        for i in (base, base + 1):
+            d = i - pos
+            if abs(d) < 1:
+                draw_car(screen, cx - 24 + round(d * self.PREVIEW_W), car_y, 48, 88, CAR_SKINS[i % count], player=True)
         screen.set_clip(old_clip)
 
-        name_surf = f_small.render(skin.name, True, WHITE)
-        screen.blit(name_surf, (cx - name_surf.get_width() // 2, 300))
+        name_surf = self._text(f_small, CAR_SKINS[self.selected_skin].name, WHITE)
+        screen.blit(name_surf, (cx - name_surf.get_width() // 2, self.name_y))
 
         mouse = Button._window_to_logical(pg.mouse.get_pos())
         for rect, direction in [(self._arrow_left_rect, "left"), (self._arrow_right_rect, "right")]:
-            col = GREEN if rect.collidepoint(mouse) else (70, 70, 75)
-            if rect.collidepoint(mouse):
-                pg.draw.rect(screen, (0, 200, 0, 60), rect.inflate(8, 8), border_radius=8)
-            pg.draw.rect(screen, col, rect, border_radius=6)
+            hovered = rect.collidepoint(mouse)
+            if hovered:
+                screen.blit(self._arrow_glow, rect.inflate(8, 8).topleft)
+            pg.draw.rect(screen, GREEN if hovered else (70, 70, 75), rect, border_radius=6)
             pg.draw.rect(screen, WHITE, rect, 1, border_radius=6)
             draw_arrow(screen, rect.centerx, rect.centery, 18, WHITE, direction)
 
-        skin_dots_y = 368
-        first_dot_x = cx - (len(CAR_SKINS) * 14) // 2 + 7
-        for i in range(len(CAR_SKINS)):
-            pg.draw.circle(screen, (90, 90, 90), (first_dot_x + i * 14, skin_dots_y), 5)
-        pg.draw.circle(screen, WHITE, (round(first_dot_x + self._dot_index() * 14), skin_dots_y), 5)
+        first_dot_x = cx - (count * 14) // 2 + 7
+        for i in range(count):
+            pg.draw.circle(screen, (90, 90, 90), (first_dot_x + i * 14, self.dots_y), 5)
+        pg.draw.circle(screen, WHITE, (round(first_dot_x + self._dot_index() * 14), self.dots_y), 5)
 
-        self._draw_divider(screen, 390)
-        hs_text = f_small.render(f"BEST  {high_score}", True, YELLOW)
-        coins_text = f_small.render(f"COINS  {wallet}", True, (200, 200, 60))
-        screen.blit(hs_text, (cx - 120, 408))
-        screen.blit(coins_text, (cx + 10, 408))
-        self._draw_divider(screen, 448)
+        self._draw_divider(screen, self.div2_y)
+
+        hs_text = self._text(f_small, f"BEST  {high_score}", YELLOW)
+        coins_text = self._text(f_small, f"COINS  {wallet}", (200, 200, 60))
+        stats_gap = 30
+        stats_x = cx - (hs_text.get_width() + stats_gap + coins_text.get_width()) // 2
+        screen.blit(hs_text, (stats_x, self.stats_y))
+        screen.blit(coins_text, (stats_x + hs_text.get_width() + stats_gap, self.stats_y))
+
+        self._draw_divider(screen, self.div3_y)
         self.btn_play.draw(screen, f_small)
         self.btn_garage.draw(screen, f_tiny)
 
-        hint = f_tiny.render("ARROWS to steer   SPACE boost   P pause", True, GRAY)
-        screen.blit(hint, (cx - hint.get_width() // 2, 578))
+        hint = self._text(f_tiny, "ARROWS to steer   SPACE boost   P pause", GRAY)
+        screen.blit(hint, (cx - hint.get_width() // 2, self.hint_y))
 
     def _draw_upgrade_card(self, screen, y, label, label_color, detail, level, max_level, button, cost, wallet):
         f_main, f_small, f_tiny = self.fonts
         cx = WIDTH // 2
         x = cx - self.CARD_W // 2
 
-        card = pg.Surface((self.CARD_W, self.CARD_H), pg.SRCALPHA)
-        card.fill((0, 0, 0, 190))
-        pg.draw.rect(card, (255, 255, 255, 40), (0, 0, self.CARD_W, self.CARD_H), 2, border_radius=12)
-        screen.blit(card, (x, y))
+        screen.blit(self._card, (x, y))
 
-        lbl = f_small.render(label, True, label_color)
-        screen.blit(lbl, (x + 20, y + 14))
+        screen.blit(self._text(f_small, label, label_color), (x + 20, y + 14))
 
         for i in range(max_level):
             px = x + self.CARD_W - 20 - 7 - (max_level - 1 - i) * 20
             pg.draw.circle(screen, label_color if i < level else (70, 70, 80), (px, y + 24), 7)
             pg.draw.circle(screen, WHITE, (px, y + 24), 7, 1)
 
-        info = f_tiny.render(detail, True, GRAY)
-        screen.blit(info, (x + 20, y + 44))
+        screen.blit(self._text(f_tiny, detail, GRAY), (x + 20, y + 44))
 
         if level >= max_level:
             button.text = "MAXED OUT"
@@ -163,12 +223,12 @@ class MenuRenderer:
 
         self._draw_bg(screen)
 
-        title = f_main.render("GARAGE", True, YELLOW)
+        title = self._text(f_main, "GARAGE", YELLOW)
         screen.blit(title, (cx - title.get_width() // 2, 25))
 
         self._draw_divider(screen, 80)
 
-        coin_surf = f_small.render(f"COINS  {wallet}", True, YELLOW)
+        coin_surf = self._text(f_small, f"COINS  {wallet}", YELLOW)
         screen.blit(coin_surf, (cx - coin_surf.get_width() // 2, 96))
 
         speed_level = upgrades["speed"]
@@ -194,10 +254,10 @@ class MenuRenderer:
 
     def handle_menu_click(self, pos):
         if self._arrow_left_rect.collidepoint(pos):
-            self._change_skin(-1)
+            self.change_skin(-1)
             return "skin_changed"
         if self._arrow_right_rect.collidepoint(pos):
-            self._change_skin(1)
+            self.change_skin(1)
             return "skin_changed"
         if self.btn_play.clicked(pos):
             return "play"
@@ -216,6 +276,7 @@ class MenuRenderer:
                 wallet -= cost
                 upgrades["speed"] += 1
                 return "upgrade", wallet, upgrades
+            return None, wallet, upgrades
 
         life_level = upgrades["life"]
         if life_level < UPGRADE_LIFE_MAX_LEVEL and self.btn_upgrade_life.clicked(pos):
@@ -224,5 +285,6 @@ class MenuRenderer:
                 wallet -= cost
                 upgrades["life"] += 1
                 return "upgrade", wallet, upgrades
+            return None, wallet, upgrades
 
         return None, wallet, upgrades
