@@ -501,12 +501,21 @@ class Game:
         return by
 
     def draw_pause_overlay(self, screen, confirm_pending):
+        gap = 18
+        th = self.fonts[0].get_height()
+        cx = WIDTH // 2
+
         if not confirm_pending:
+            bw, bh = 158, 46
+            hh = self.fonts[2].get_height()
+            box_h = gap * 4 + th + bh + hh
             by = self.draw_overlay(
-                screen, "PAUSED", YELLOW, 230,
+                screen, "PAUSED", YELLOW, box_h,
                 (255, 255, 255, 75)
             )
-            self._layout_overlay_buttons(by)
+            btn_y = by + gap + th + gap
+            self.btn_restart.rect = pg.Rect(cx - 7 - bw, btn_y, bw, bh)
+            self.btn_menu.rect = pg.Rect(cx + 7, btn_y, bw, bh)
             self.btn_restart.text = "RESTART"
             self.btn_menu.text = "MAIN MENU"
 
@@ -514,18 +523,17 @@ class Game:
             self.btn_menu.draw(screen, self.fonts[1])
 
             hint = self.fonts[2].render("Press P to resume", True, GRAY)
-            screen.blit(
-                hint,
-                hint.get_rect(center=(WIDTH // 2, by + 184))
-            )
+            screen.blit(hint, (cx - hint.get_width() // 2, btn_y + bh + gap))
         else:
+            bw, bh = 95, 44
+            box_h = gap * 3 + th + bh
             by = self.draw_overlay(
-                screen, "ARE YOU SURE?", YELLOW, 190,
+                screen, "ARE YOU SURE?", YELLOW, box_h,
                 (255, 255, 255, 75)
             )
-            cx = WIDTH // 2
-            self.btn_pause_yes.rect = pg.Rect(cx - 105, by + 112, 95, 44)
-            self.btn_pause_no.rect = pg.Rect(cx + 10, by + 112, 95, 44)
+            btn_y = by + gap + th + gap
+            self.btn_pause_yes.rect = pg.Rect(cx - 10 - bw, btn_y, bw, bh)
+            self.btn_pause_no.rect = pg.Rect(cx + 10, btn_y, bw, bh)
             self.btn_pause_yes.text = "YES"
             self.btn_pause_no.text = "NO"
             self.btn_pause_yes.draw(screen, self.fonts[1])
