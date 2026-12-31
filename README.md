@@ -35,8 +35,6 @@ The game uses an 800 × 600 logical canvas. Its resizable window scales the orig
 
 ## Screenshots
 
-These images are generated automatically by CI from the current code.
-
 ### Menu
 
 <p align="center">
