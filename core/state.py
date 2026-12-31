@@ -28,7 +28,16 @@ class MenuState(GameState):
         game.menu_renderer.draw_menu(screen, game.high_score, game.wallet)
 
     def handle_event(self, game, event):
-        if event.type == pg.MOUSEBUTTONDOWN and event.button == 1:
+        if event.type == pg.KEYDOWN:
+            if event.key == pg.K_LEFT:
+                game.menu_renderer.change_skin(-1)
+                game.selected_skin = game.menu_renderer.selected_skin
+            elif event.key == pg.K_RIGHT:
+                game.menu_renderer.change_skin(1)
+                game.selected_skin = game.menu_renderer.selected_skin
+            elif event.key in (pg.K_RETURN, pg.K_KP_ENTER):
+                game.change_state("playing")
+        elif event.type == pg.MOUSEBUTTONDOWN and event.button == 1:
             result = game.menu_renderer.handle_menu_click(event.pos)
             if result == "play":
                 game.change_state("playing")
