@@ -113,7 +113,7 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           git config user.name "atari-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "atari-bot@users.noreply.github.com"
           git add screenshots/ci/*.png
           if ! git diff --cached --quiet; then
             git commit -m "Update CI screenshots"
