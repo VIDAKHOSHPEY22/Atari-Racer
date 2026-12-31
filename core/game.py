@@ -644,7 +644,7 @@ class Game:
     def _draw(self):
         self.states[self.current_state].draw(self, self.logical_screen)
 
-            if self.fade_time > 0:
+        if self.fade_time > 0:
             self.fade_surf.set_alpha(int(255 * self.fade_time / 0.12))
             self.logical_screen.blit(self.fade_surf, (0, 0))
 
