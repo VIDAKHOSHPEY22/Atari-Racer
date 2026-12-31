@@ -28,15 +28,14 @@ This project was started by **VIDAKHOSHPEY22** as a personal learning experience
 
 When reporting a bug, please include:
 
-- Your operating system (e.g., Windows, ChromeOS, Linux, Other) and the Python version which is (3.12)
+- Your operating system (e.g., Windows, ChromeOS, Linux, Other) and the Python version
 - Logical steps to resolve the current issue
 - Screenshots if applicable
 
 ## Getting Help
 
 - Open a GitHub Issue with your question
-- Email: vidatwin18@gmail.com with anything queries
-- Tag us in Discussions: @VIDAKHOSHPEY22 or @TheM1ddleM1n
+- Tag us in Discussions: @VIDAKHOSHPEY22 or @TheM1ddleM1n for any queries about Atari-Racer.
 
 ## Recognition for your effort!
 
