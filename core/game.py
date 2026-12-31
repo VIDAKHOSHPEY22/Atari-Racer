@@ -124,7 +124,7 @@ class Game:
 
     def change_state(self, new_state):
         self.fade_surf = self.logical_screen.copy()
-        self.fade_time = 0.2
+        self.fade_time = 0.12
         self.states[self.current_state].exit(self)
         self.current_state = new_state
         self.states[new_state].enter(self)
@@ -644,8 +644,8 @@ class Game:
     def _draw(self):
         self.states[self.current_state].draw(self, self.logical_screen)
 
-        if self.fade_time > 0:
-            self.fade_surf.set_alpha(int(255 * self.fade_time / 0.2))
+            if self.fade_time > 0:
+            self.fade_surf.set_alpha(int(255 * self.fade_time / 0.12))
             self.logical_screen.blit(self.fade_surf, (0, 0))
 
         sw, sh = self.screen.get_size()
