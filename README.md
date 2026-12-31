@@ -325,7 +325,7 @@ Atari-Racer/
 
 The game stores local progress in these files:
 
-- `highscore.txt` — best score.
+- `highscore.txt` — your best high score.
 - `progress.txt` — coin wallet and garage upgrade levels.
 - `stats.txt` — achievement statistics.
 - `achievements.txt` — unlocked achievement IDs.
