@@ -1,0 +1,119 @@
+name: Apply Boost Constants
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Apply edits
+        run: |
+          python - <<'PY'
+          import sys
+          from pathlib import Path
+
+          EDITS = {
+              "core/settings.py": [
+                  (
+                      "CLEAN_RUN_MIN_TIME = 60\n",
+                      "CLEAN_RUN_MIN_TIME = 60\n"
+                      "\n"
+                      "BOOST_COST = 50\n"
+                      "BOOST_DURATION = 1.5\n"
+                      "BOOST_MULTIPLIER = 1.8\n"
+                      "INVINCIBILITY_TIME = 2.0\n"
+                      "BASE_LIVES = 3\n",
+                  ),
+              ],
+              "entities/player.py": [
+                  (
+                      "from data.skins import Skin\n",
+                      "from data.skins import Skin\n"
+                      "from data.upgrades import UPGRADE_SPEED_STEP\n",
+                  ),
+                  (
+                      "self.speed_bonus = 1.0 + speed_level * 0.04",
+                      "self.speed_bonus = 1.0 + speed_level * UPGRADE_SPEED_STEP",
+                  ),
+                  (
+                      "        self.boost_timer = 1.5\n"
+                      "        self.boost_multiplier = 1.8\n",
+                      "        self.boost_timer = BOOST_DURATION\n"
+                      "        self.boost_multiplier = BOOST_MULTIPLIER\n",
+                  ),
+              ],
+              "systems/hud.py": [
+                  (
+                      "boost_fill = int(120 * (boost_timer / 1.5))",
+                      "boost_fill = int(120 * (boost_timer / BOOST_DURATION))",
+                  ),
+              ],
+              "core/game.py": [
+                  (
+                      "self.base_lives = 3 + life_level",
+                      "self.base_lives = BASE_LIVES + life_level",
+                  ),
+                  (
+                      "        if self.score >= 50 and self.player.boost_timer <= 0:\n"
+                      "            self.score -= 50\n",
+                      "        if self.score >= BOOST_COST and self.player.boost_timer <= 0:\n"
+                      "            self.score -= BOOST_COST\n",
+                  ),
+                  (
+                      'self.set_feedback("50 PTS NEEDED", 0.7)',
+                      'self.set_feedback(f"{BOOST_COST} PTS NEEDED", 0.7)',
+                  ),
+                  (
+                      "self.invincibility_timer = 2.0",
+                      "self.invincibility_timer = INVINCIBILITY_TIME",
+                  ),
+                  (
+                      "        if self.score >= 50 and self.player.boost_timer <= 0:\n"
+                      '            hint = self.fonts[2].render("SPACE = BOOST (50 pts)", True, (255, 200, 0))',
+                      "        if self.score >= BOOST_COST and self.player.boost_timer <= 0:\n"
+                      '            hint = self.fonts[2].render(f"SPACE = BOOST ({BOOST_COST} pts)", True, (255, 200, 0))',
+                  ),
+              ],
+          }
+
+          root = Path.cwd()
+          settings = root / "core/settings.py"
+          if "BOOST_COST = 50" in settings.read_text(encoding="utf-8"):
+              print("already applied")
+              sys.exit(0)
+
+          updated = {}
+          for rel, edits in EDITS.items():
+              path = root / rel
+              with open(path, encoding="utf-8", newline="") as f:
+                  text = f.read()
+              for old, new in edits:
+                  if text.count(old) != 1:
+                      print(f"pattern not found exactly once in {rel}: {old.strip().splitlines()[0]}")
+                      sys.exit(1)
+                  text = text.replace(old, new)
+              updated[path] = text
+
+          for path, text in updated.items():
+              with open(path, "w", encoding="utf-8", newline="") as f:
+                  f.write(text)
+              print(f"updated {path.relative_to(root)}")
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "atari-bot"
+          git config user.email "atari-bot@users.noreply.github.com"
+          git add core/settings.py core/game.py entities/player.py systems/hud.py
+          if ! git diff --cached --quiet; then
+            git commit -m "Move boost and life magic numbers into settings"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
