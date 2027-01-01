@@ -77,7 +77,7 @@ python -m pip install -r requirements.txt
 python atari.py
 ```
 
-**Requirements:** Python 3.13.
+**Requirements:** Python 3.13
 
 ---
 
