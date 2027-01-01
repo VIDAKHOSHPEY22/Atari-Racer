@@ -10,7 +10,7 @@
 <p align="center">
   <b>A 2D endless arcade racing game built with Python and Pygame CE</b>
   <br />
-  Dodge traffic, collect coins, upgrade your car, and survive as the road gets faster.
+  Dodge traffic, collect coins, upgrade your car, and survive as the road gets faster
 </p>
 
 ---
