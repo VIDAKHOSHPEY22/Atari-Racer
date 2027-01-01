@@ -263,7 +263,7 @@ python -m pytest
 
 On every push to `main` that touches `.py` files, `requirements.txt`, or `.github/workflows/CI.yml`, the CI workflow runs the game headlessly and captures the menu, garage, gameplay, pause, and game-over screens into `screenshots/ci/`.
 
-- Runs use a frozen animation clock but a random car, upgrade level, and wallet, so the screenshots change on every run.
+- Runs use a frozen animation clock and a fixed random seed, so the screenshots only change when the game's visuals change. The garage screenshot uses a wallet of 1000 coins.
 - If any image changes, the bot commits the updated files to `main` with the message `Update CI screenshots`.
 - On pull requests, the screenshots are not committed; download them from the `screenshots` artifact on the workflow run.
 - **Do not edit the files in `screenshots/ci/` by hand; they are overwritten by CI.**
