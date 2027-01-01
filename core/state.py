@@ -101,16 +101,24 @@ class PausedState(GameState):
     def __init__(self):
         self.confirm_pending = False
         self.confirm_action = None
+        self.frame = None
 
     def enter(self, game):
         self.confirm_pending = False
         self.confirm_action = None
+        self.frame = None
 
-    def exit(self, game): pass
+    def exit(self, game):
+        self.frame = None
+
     def update(self, game, dt): pass
 
     def draw(self, game, screen):
-        game.draw_gameplay(screen, frozen=True)
+        if self.frame is None:
+            game.draw_gameplay(screen)
+            self.frame = screen.copy()
+        else:
+            screen.blit(self.frame, (0, 0))
         game.draw_pause_overlay(screen, self.confirm_pending)
 
     def handle_event(self, game, event):
