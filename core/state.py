@@ -110,7 +110,7 @@ class PausedState(GameState):
     def update(self, game, dt): pass
 
     def draw(self, game, screen):
-        game.draw_gameplay(screen)
+        game.draw_gameplay(screen, frozen=True)
         game.draw_pause_overlay(screen, self.confirm_pending)
 
     def handle_event(self, game, event):
