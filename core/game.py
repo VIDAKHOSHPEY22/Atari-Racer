@@ -437,7 +437,7 @@ class Game:
         screen.fill(BLACK)
         screen.blit(self._gameplay_surf, offset)
 
-        self.admin.draw(screen, self.fonts)
+        self.admin.draw_overlay(screen)
 
         self.hud.draw(
             screen, self.score, self.level, self.time_survived,
@@ -446,6 +446,8 @@ class Game:
         )
 
         self.btn_pause.draw(screen, self.fonts[2])
+
+        self.admin.draw_text(screen, self.fonts)
 
         self._draw_feedback(screen)
 
