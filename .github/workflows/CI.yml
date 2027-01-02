@@ -71,10 +71,24 @@ jobs:
           pg.time.get_ticks = lambda: 0
           from core.game import Game
 
+          ADMIN = "[ADMIN] TheM1ddleM1n"
+          OWNER = "[OWNER] VIDAKHOSHPEY22"
+
 
           def shot(game, name):
               game.states[game.current_state].draw(game, game.logical_screen)
               pg.image.save(game.logical_screen, os.path.join(OUT, name + ".png"))
+
+
+          def scene(game, name, command, sender, chat, replies):
+              game.admin.reset()
+              game.admin.sender = sender
+              game.admin.chat = chat
+              game.admin._start(command, game)
+              for who, text in replies:
+                  game.admin.log.append((who, text))
+              shot(game, name)
+              game.admin.reset()
 
 
           random.seed(7)
@@ -93,10 +107,14 @@ jobs:
               game.update_game(1 / 60)
           shot(game, "gameplay")
 
-          game.admin.sender = "[OWNER] VIDAKHOSHPEY22"
-          game.admin._start("disco", game)
-          shot(game, "admin")
-          game.admin.reset()
+          scene(
+              game, "admin", "disco", ADMIN, "everybody dance",
+              [(OWNER, "stop abusing your powers"), (ADMIN, "no promises")],
+          )
+          scene(
+              game, "admin_owner", "dark", OWNER, "lights out",
+              [(ADMIN, "I saw that"), (OWNER, "you did that on purpose")],
+          )
 
           game.change_state("paused")
           shot(game, "paused")
