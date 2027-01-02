@@ -106,7 +106,7 @@ python atari.py
 | Progressive Difficulty | Obstacle speed and spawn frequency increase as the run continues |
 | Level Progression | Reach score thresholds to advance through levels |
 | Garage Upgrades | Buy permanent top-speed and starting-life upgrades with earned coins |
-| Admin Abuse | Two fake admins randomly run chat commands that help or hurt you, with a chat log between them |
+| Admin Abuse | An Admin and a Owner randomly run chat commands that help or hurt you, with a chat log between them |
 | Collision Feedback | Impacts trigger screen shake, sparks, particles, a red impact flash, and brief slow motion |
 | Nitro Visuals | Boost activates animated exhaust flames and a glow around the player car |
 | Smooth Menus | Car selection slides between skins and screens fade during transitions |
@@ -193,7 +193,7 @@ The player starts with three lives. Garage life upgrades can increase the starti
 
 ## Admin Abuse
 
-During a run, two fake admins, `[ADMIN] TheM1ddleM1n` and `[OWNER] VIDAKHOSHPEY22`, take turns running chat commands on the game. A flashing banner warns you for 1.5 seconds, then the command runs for 6 seconds. The other admin replies in a small chat log under the HUD.
+During a run, one admin and a owner, `[ADMIN] TheM1ddleM1n` and `[OWNER] VIDAKHOSHPEY22`, take turns running chat commands on the game. A flashing banner warns you for 1.5 seconds, then the command runs for 6 seconds. The other admin replies in a small chat log under the HUD.
 
 - The first event happens 30 to 45 seconds into a run, then every 35 to 55 seconds after each event ends.
 - The same command is never picked twice in a row.
