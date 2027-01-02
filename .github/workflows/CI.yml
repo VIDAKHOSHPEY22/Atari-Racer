@@ -108,8 +108,8 @@ jobs:
           shot(game, "gameplay")
 
           scene(
-              game, "admin", "disco", ADMIN, "everybody dance",
-              [(OWNER, "stop abusing your powers"), (ADMIN, "no promises")],
+              game, "admin", "jackpot", ADMIN, "give me score 100",
+              [(OWNER, "best admin abuse this week"), (ADMIN, "I regret nothing, the points are real")],
           )
           scene(
               game, "admin_owner", "dark", OWNER, "lights out",
