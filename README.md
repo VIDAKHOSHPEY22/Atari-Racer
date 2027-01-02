@@ -19,7 +19,7 @@
 
 ATARI RACER is a modular 2D endless racing game made with Python and Pygame CE. Choose from five cars, steer through traffic, avoid road hazards, collect coins, and use nitro to extend your run.
 
-The game includes a garage with permanent upgrades, a survival-based scoring multiplier, combo rewards for clean passes, unlockable achievements, sound effects, and persistent high scores and progress.
+The game includes a garage with permanent upgrades, a survival-based scoring multiplier, combo rewards for clean passes, unlockable achievements, random Admin Abuse events, sound effects, and persistent high scores and progress.
 
 The game uses an 800 × 600 logical canvas. Its resizable window scales the original 4:3 game view proportionally, without stretching the gameplay.
 
@@ -51,6 +51,16 @@ The game uses an 800 × 600 logical canvas. Its resizable window scales the orig
 
 <p align="center">
   <img src="screenshots/ci/gameplay.png" width="90%" alt="ATARI RACER gameplay">
+</p>
+
+### Admin Abuse
+
+<p align="center">
+  <img src="screenshots/ci/admin.png" width="90%" alt="ATARI RACER admin abuse event started by the admin">
+</p>
+
+<p align="center">
+  <img src="screenshots/ci/admin_owner.png" width="90%" alt="ATARI RACER admin abuse event started by the owner">
 </p>
 
 ### Paused
@@ -96,6 +106,7 @@ python atari.py
 | Progressive Difficulty | Obstacle speed and spawn frequency increase as the run continues |
 | Level Progression | Reach score thresholds to advance through levels |
 | Garage Upgrades | Buy permanent top-speed and starting-life upgrades with earned coins |
+| Admin Abuse | Two fake admins randomly run chat commands that help or hurt you, with a chat log between them |
 | Collision Feedback | Impacts trigger screen shake, sparks, particles, a red impact flash, and brief slow motion |
 | Nitro Visuals | Boost activates animated exhaust flames and a glow around the player car |
 | Smooth Menus | Car selection slides between skins and screens fade during transitions |
@@ -103,7 +114,7 @@ python atari.py
 | Achievements | Unlock 16 achievements for scores, survival, coins, boosts, levels, and clean runs |
 | Persistent Progress | High score, wallet, upgrades, statistics, and unlocked achievements are saved locally |
 | Game States | Separate menu, garage, playing, pause, and game-over states |
-| Automated Screenshots | CI captures the menu, garage, gameplay, pause, and game-over screens on every code change |
+| Automated Screenshots | CI captures the menu, garage, gameplay, admin abuse, pause, and game-over screens on every code change |
 
 ---
 
@@ -177,6 +188,34 @@ When a collision occurs, the game applies several effects:
 - The player receives a short invincibility period after a non-fatal hit.
 
 The player starts with three lives. Garage life upgrades can increase the starting number of lives.
+
+---
+
+## Admin Abuse
+
+During a run, two fake admins, `[ADMIN] TheM1ddleM1n` and `[OWNER] VIDAKHOSHPEY22`, take turns running chat commands on the game. A flashing banner warns you for 1.5 seconds, then the command runs for 6 seconds. The other admin replies in a small chat log under the HUD.
+
+- The first event happens 30 to 45 seconds into a run, then every 35 to 55 seconds after each event ends.
+- The same command is never picked twice in a row.
+- Events wait until you are not invincible and the crash flash has ended.
+- At 1 life, risky commands are removed from the pool.
+- Timers only run while you are racing, so pausing freezes them.
+
+| Command | Effect |
+|---|---|
+| `;disco all` | Rainbow tint and coins are worth double |
+| `;speed all 140` | Obstacles move 1.4x faster |
+| `;slow all 60` | Obstacles move 0.6x as fast |
+| `;give coins all` | A coin spawns in a random lane every 0.2 seconds |
+| `;fling me` | Your car slides sideways like an oil slick hit |
+| `;fog all` | A gray haze covers the road |
+| `;god me` | About 5 seconds of invincibility |
+| `;heal me` | +1 life, or +50 score at full lives |
+| `;boost me` | A free nitro boost |
+| `;give score me 100` | +100 score |
+| `;shake all` | Constant mild screen shake |
+| `;blind all` | A dark overlay covers the screen |
+| `;spawn traffic` | Extra obstacles spawn every 0.9 seconds |
 
 ---
 
@@ -261,9 +300,10 @@ python -m pytest
 
 ## Automated Screenshots
 
-On every push to `main` that touches `.py` files, `requirements.txt`, or `.github/workflows/CI.yml`, the CI workflow runs the game headlessly and captures the menu, garage, gameplay, pause, and game-over screens into `screenshots/ci/`.
+On every push to `main` that touches `.py` files, `requirements.txt`, or `.github/workflows/CI.yml`, the CI workflow runs the game headlessly and captures the menu, garage, gameplay, admin abuse, pause, and game-over screens into `screenshots/ci/`.
 
 - Runs use a frozen animation clock and a fixed random seed, so the screenshots only change when the game's visuals change. The garage screenshot uses a wallet of 1000 coins.
+- The admin screenshots (`admin.png` and `admin_owner.png`) show a scripted event from each admin with a sample chat log.
 - If any image changes, the bot commits the updated files to `main` with the message `Update CI screenshots`.
 - On pull requests, the screenshots are not committed; download them from the `screenshots` artifact on the workflow run.
 - **Do not edit the files in `screenshots/ci/` by hand; they are overwritten by CI.**
@@ -296,6 +336,7 @@ Atari-Racer/
 │   └── road.py
 ├── systems/
 │   ├── achievements.py
+│   ├── admin_abuse.py
 │   ├── hud.py
 │   ├── particle.py
 │   └── sound.py
