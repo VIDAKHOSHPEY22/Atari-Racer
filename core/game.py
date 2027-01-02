@@ -12,6 +12,7 @@ from systems.sound import SoundManager
 import systems.particle as particle
 from systems.hud import HUD
 from systems.achievements import AchievementManager
+from systems.admin_abuse import AdminAbuse
 from ui.button import Button
 from ui.menus import MenuRenderer
 from utils.helpers import level_threshold, clamp, get_time_multiplier
@@ -35,6 +36,7 @@ class Game:
         self.hud = HUD(self.fonts)
         self.menu_renderer = MenuRenderer(self.fonts)
         self.achievements = AchievementManager()
+        self.admin = AdminAbuse()
 
         self.high_score = load_high_score()
         self.wallet, self.upgrades = load_progress()
@@ -142,6 +144,7 @@ class Game:
         self.obs_misc.clear()
         self.coins.clear()
         particle.clear()
+        self.admin.reset()
 
         self.score = 0
         self.run_coins = 0
@@ -220,6 +223,7 @@ class Game:
         self.road.update(dt)
 
         self.obs_interval = self._get_obs_interval()
+        self.admin.update(dt, self)
         self.obs_timer += dt
         if self.obs_timer >= self.obs_interval:
             self.obs_timer = 0.0
@@ -232,9 +236,10 @@ class Game:
 
         invincible = self.invincibility_timer > 0
         player_rect = self.player.get_rect()
+        obs_dt = dt * self.admin.obstacle_scale
 
         for car in self.obs_cars[:]:
-            if car.update(dt):
+            if car.update(obs_dt):
                 self.obs_cars.remove(car)
                 self._on_obstacle_pass(car)
                 continue
@@ -243,7 +248,7 @@ class Game:
                 return
 
         for obj in self.obs_misc[:]:
-            if obj.update(dt):
+            if obj.update(obs_dt):
                 self.obs_misc.remove(obj)
                 if not isinstance(obj, OilSlick):
                     self._on_obstacle_pass(obj)
@@ -376,7 +381,7 @@ class Game:
             particle.spawn_burst(self.player.x + Player.WIDTH // 2, self.player.y, CYAN, 8, 130, 0.35)
 
     def _on_coin(self, x, y):
-        gain = int(COIN_BASE_VALUE * self.multiplier)
+        gain = int(COIN_BASE_VALUE * self.multiplier * self.admin.coin_scale)
         self.score += gain
         self.run_coins += gain
 
@@ -431,6 +436,8 @@ class Game:
             offset = (0, 0)
         screen.fill(BLACK)
         screen.blit(self._gameplay_surf, offset)
+
+        self.admin.draw(screen, self.fonts)
 
         self.hud.draw(
             screen, self.score, self.level, self.time_survived,
