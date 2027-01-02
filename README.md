@@ -106,7 +106,7 @@ python atari.py
 | Progressive Difficulty | Obstacle speed and spawn frequency increase as the run continues |
 | Level Progression | Reach score thresholds to advance through levels |
 | Garage Upgrades | Buy permanent top-speed and starting-life upgrades with earned coins |
-| Admin Abuse | An Admin and a Owner randomly run chat commands that help or hurt you, with a chat log between them |
+| Admin Abuse | An Admin and a Owner randomly run chat commands that help or hurt you, with a chat log between them (events will become longer, and more fun messages!) |
 | Collision Feedback | Impacts trigger screen shake, sparks, particles, a red impact flash, and brief slow motion |
 | Nitro Visuals | Boost activates animated exhaust flames and a glow around the player car |
 | Smooth Menus | Car selection slides between skins and screens fade during transitions |
