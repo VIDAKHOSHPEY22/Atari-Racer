@@ -29,7 +29,27 @@ NAMES = {
     "traffic": ";spawn traffic",
 }
 
-SENDERS = ("[ADMIN] TheM1ddleM1n", "[OWNER] VIDAKHOSHPEY22")
+ADMIN = "[ADMIN] TheM1ddleM1n"
+OWNER = "[OWNER] VIDAKHOSHPEY22"
+SENDERS = (ADMIN, OWNER)
+
+TAG_COLORS = {
+    ADMIN: (120, 180, 255),
+    OWNER: (255, 200, 60),
+}
+
+REPLIES = (
+    "lol nice one",
+    "stop abusing your powers",
+    "you did that on purpose",
+    "I'm telling everyone",
+    "bold move",
+    "the players are suffering",
+    "give them a break",
+    "I saw that",
+    "no one asked for that",
+    "this is why we can't have nice things",
+)
 
 LINES = {
     "disco": (
@@ -120,6 +140,10 @@ class AdminAbuse:
     GAP_MAX = 55.0
     DURATION = 6.0
     WARNING = 1.5
+    REPLY_DELAY = 1.8
+    BANNER_Y = 190
+    LOG_Y = 220
+    LOG_STEP = 26
 
     def __init__(self):
         self._surf = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)
@@ -131,8 +155,10 @@ class AdminAbuse:
         self.pending = None
         self.last = None
         self.last_chat = ""
-        self.sender = SENDERS[0]
+        self.sender = ADMIN
         self.chat = ""
+        self.log = []
+        self.reply_timer = 0.0
         self.remaining = 0.0
         self.warn = 0.0
         self.spawn_timer = 0.0
@@ -153,6 +179,10 @@ class AdminAbuse:
         options = [l for l in LINES[command] if l != self.last_chat]
         return random.choice(options or LINES[command])
 
+    def _reply(self):
+        other = OWNER if self.sender == ADMIN else ADMIN
+        self.log.append((other, random.choice(REPLIES)))
+
     def update(self, dt, game):
         if self.pending:
             self.warn -= dt
@@ -171,9 +201,14 @@ class AdminAbuse:
                 self.pending = random.choice(self._pool(game))
                 self.sender = random.choice(SENDERS)
                 self.chat = self._pick_chat(self.pending)
+                self.log = [(self.sender, self.chat)]
                 self.warn = self.WARNING
 
     def _tick(self, dt, game):
+        if self.reply_timer > 0:
+            self.reply_timer -= dt
+            if self.reply_timer <= 0:
+                self._reply()
         if self.active == "coins":
             self.spawn_timer -= dt
             if self.spawn_timer <= 0:
@@ -191,7 +226,12 @@ class AdminAbuse:
     def _start(self, command, game):
         self.active = command
         self.last = command
+        if not self.chat:
+            self.chat = self._pick_chat(command)
+        if not self.log:
+            self.log = [(self.sender, self.chat)]
         self.last_chat = self.chat
+        self.reply_timer = self.REPLY_DELAY
         self.remaining = self.DURATION
         self.spawn_timer = 0.0
         if command == "speed":
@@ -236,11 +276,13 @@ class AdminAbuse:
     def _stop(self):
         self.active = None
         self.chat = ""
+        self.log = []
+        self.reply_timer = 0.0
         self.obstacle_scale = 1.0
         self.coin_scale = 1
         self.timer = random.uniform(self.GAP_MIN, self.GAP_MAX)
 
-    def draw(self, screen, fonts):
+    def draw_overlay(self, screen):
         ticks = pg.time.get_ticks()
         if self.active == "disco":
             r, g, b = colorsys.hsv_to_rgb((ticks / 600) % 1.0, 1.0, 1.0)
@@ -253,17 +295,25 @@ class AdminAbuse:
             self._surf.fill((0, 0, 0, 150))
             screen.blit(self._surf, (0, 0))
 
+    def _blit_line(self, screen, surf, center):
+        rect = surf.get_rect(center=center)
+        back = pg.Surface(rect.inflate(16, 6).size, pg.SRCALPHA)
+        back.fill((0, 0, 0, 150))
+        screen.blit(back, back.get_rect(center=center))
+        screen.blit(surf, rect)
+
+    def draw_text(self, screen, fonts):
         label = self.pending or self.active
         if not label:
             return
+        ticks = pg.time.get_ticks()
         if self.pending:
             color = (255, 60, 60) if (ticks // 150) % 2 == 0 else (255, 220, 50)
         else:
             color = (240, 240, 240)
-        text = fonts[1].render(f"{self.sender}: {NAMES[label]}", True, color)
-        screen.blit(text, text.get_rect(center=(WIDTH // 2, 100)))
+        banner = fonts[1].render(f"{self.sender}: {NAMES[label]}", True, color)
+        self._blit_line(screen, banner, (WIDTH // 2, self.BANNER_Y))
 
-        if self.chat:
-            name = self.sender.split("] ", 1)[-1]
-            chat = fonts[2].render(f"{name}: {self.chat}", True, (200, 200, 210))
-            screen.blit(chat, chat.get_rect(center=(WIDTH // 2, 128)))
+        for i, (who, text) in enumerate(self.log[-3:]):
+            line = fonts[2].render(f"{who}: {text}", True, TAG_COLORS[who])
+            self._blit_line(screen, line, (WIDTH // 2, self.LOG_Y + i * self.LOG_STEP))
