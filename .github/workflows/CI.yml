@@ -108,12 +108,12 @@ jobs:
           shot(game, "gameplay")
 
           scene(
-              game, "admin", "jackpot", ADMIN, "give me score 100",
+              game, "admin", "jackpot", ADMIN, "jackpot, and I did not even rig it, much",
               [(OWNER, "best admin abuse this week"), (ADMIN, "I regret nothing, the points are real")],
           )
           scene(
-              game, "admin_owner", "dark", OWNER, "lights out",
-              [(ADMIN, "I saw that"), (OWNER, "you did that on purpose")],
+              game, "admin_owner", "shield", OWNER, "try to crash, I dare you",
+              [(ADMIN, "this is going to be in the logs"), (OWNER, "shield timer is ticking, hurry")],
           )
 
           game.change_state("paused")
